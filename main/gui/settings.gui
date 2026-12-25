@@ -1,0 +1,328 @@
+script: "/main/gui/settings.gui_script"
+fonts {
+  name: "game_font"
+  font: "/assets/fonts/game_font.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/images/ui.atlas"
+}
+background_color {
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  w: 0.85
+}
+nodes {
+  position {
+    x: 640.0
+    y: 650.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 400.0
+    y: 50.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.18
+    y: 0.8
+    z: 0.44
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SETTINGS"
+  font: "game_font"
+  id: "settings_title"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+}
+nodes {
+  position {
+    x: 400.0
+    y: 520.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.7
+    y: 0.7
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 250.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.8
+    y: 0.8
+    z: 0.8
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "MUSIC VOLUME"
+  font: "game_font"
+  id: "music_label"
+  pivot: PIVOT_E
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 520.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 300.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.25
+    y: 0.25
+    z: 0.25
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "music_slider_bg"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/bar_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.7
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 300.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.18
+    y: 0.8
+    z: 0.44
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "music_slider_fill"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "music_slider_bg"
+  inherit_alpha: true
+  texture: "ui/bar_fuel"
+}
+nodes {
+  position {
+    x: 400.0
+    y: 460.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.7
+    y: 0.7
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 250.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.8
+    y: 0.8
+    z: 0.8
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SFX VOLUME"
+  font: "game_font"
+  id: "sfx_label"
+  pivot: PIVOT_E
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 460.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 300.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.25
+    y: 0.25
+    z: 0.25
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "sfx_slider_bg"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/bar_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.8
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 300.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.20
+    y: 0.60
+    z: 0.86
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "sfx_slider_fill"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "sfx_slider_bg"
+  inherit_alpha: true
+  texture: "ui/bar_armor"
+}
+nodes {
+  position {
+    x: 640.0
+    y: 120.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.75
+    y: 0.22
+    z: 0.17
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_back"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.85
+    y: 0.85
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "BACK"
+  font: "game_font"
+  id: "btn_back_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  parent: "btn_back"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

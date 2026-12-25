@@ -1,0 +1,138 @@
+-- ============================================================================
+-- FUN MILITIA — Camera Controller
+-- Smooth follow, zoom, screen shake, boundary clamping
+-- Sends view/projection matrices to the render script
+-- ============================================================================
+
+go.property("follow_speed", 8.0)
+go.property("default_zoom", 1.0)
+go.property("min_zoom", 0.5)
+go.property("max_zoom", 3.0)
+
+local MAP_WIDTH = 12000
+local MAP_HEIGHT = 7000
+
+function init(self)
+    self.target_x = 640
+    self.target_y = 360
+    self.current_x = 640
+    self.current_y = 360
+    self.zoom = self.default_zoom
+    self.target_zoom = self.default_zoom
+
+    -- Screen shake
+    self.shake_intensity = 0
+    self.shake_duration = 0
+    self.shake_timer = 0
+    self.shake_offset_x = 0
+    self.shake_offset_y = 0
+
+    -- Screen dimensions
+    self.screen_w = sys.get_config_number("display.width", 1280)
+    self.screen_h = sys.get_config_number("display.height", 720)
+
+    -- View dimensions (accounting for zoom)
+    self.view_w = self.screen_w
+    self.view_h = self.screen_h
+end
+
+function update(self, dt)
+    -- Smooth follow target
+    local lerp = math.min(1, dt * self.follow_speed)
+    self.current_x = self.current_x + (self.target_x - self.current_x) * lerp
+    self.current_y = self.current_y + (self.target_y - self.current_y) * lerp
+
+    -- Smooth zoom
+    self.zoom = self.zoom + (self.target_zoom - self.zoom) * math.min(1, dt * 5)
+
+    -- View dimensions with zoom
+    self.view_w = self.screen_w / self.zoom
+    self.view_h = self.screen_h / self.zoom
+
+    -- Clamp to map boundaries
+    local half_w = self.view_w * 0.5
+    local half_h = self.view_h * 0.5
+    self.current_x = math.max(half_w, math.min(MAP_WIDTH - half_w, self.current_x))
+    self.current_y = math.max(half_h, math.min(MAP_HEIGHT - half_h, self.current_y))
+
+    -- Screen shake
+    if self.shake_timer > 0 then
+        self.shake_timer = self.shake_timer - dt
+        local progress = self.shake_timer / self.shake_duration
+        local intensity = self.shake_intensity * progress
+        self.shake_offset_x = (math.random() - 0.5) * 2 * intensity
+        self.shake_offset_y = (math.random() - 0.5) * 2 * intensity
+    else
+        self.shake_offset_x = 0
+        self.shake_offset_y = 0
+    end
+
+    -- Final camera position
+    local final_x = self.current_x + self.shake_offset_x
+    local final_y = self.current_y + self.shake_offset_y
+    go.set_position(vmath.vector3(final_x, final_y, 0))
+
+    -- Build view matrix (translate camera to center of screen)
+    -- Defold uses a right-handed coordinate system; to move the world
+    -- opposite to the camera position we negate the translation.
+    local view = vmath.matrix4()
+    -- Apply zoom via scaling
+    view.m00 = self.zoom
+    view.m11 = self.zoom
+    -- Translate so camera is centered
+    view.m03 = -final_x * self.zoom + self.screen_w * 0.5
+    view.m13 = -final_y * self.zoom + self.screen_h * 0.5
+
+    -- Projection: orthographic matching the window
+    local projection = vmath.matrix4_orthographic(
+        0, self.screen_w,
+        0, self.screen_h,
+        -1, 1
+    )
+
+    -- Send to render script
+    msg.post("@render:", "set_view_projection", {
+        id = hash("camera"),
+        view = view,
+        projection = projection
+    })
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("set_target") then
+        self.target_x = message.x or self.target_x
+        self.target_y = message.y or self.target_y
+    elseif message_id == hash("set_zoom") then
+        self.target_zoom = math.max(self.min_zoom, math.min(self.max_zoom, message.zoom or 1.0))
+    elseif message_id == hash("shake") then
+        self.shake_intensity = message.intensity or 5
+        self.shake_duration = message.duration or 0.2
+        self.shake_timer = self.shake_duration
+    elseif message_id == hash("set_map_bounds") then
+        MAP_WIDTH = message.width or MAP_WIDTH
+        MAP_HEIGHT = message.height or MAP_HEIGHT
+    end
+end
+
+--- Convert screen coordinates to world coordinates
+function screen_to_world(self, screen_x, screen_y)
+    local world_x = self.current_x + (screen_x - self.screen_w * 0.5) / self.zoom
+    local world_y = self.current_y + (self.screen_h * 0.5 - screen_y) / self.zoom
+    return world_x, world_y
+end
+
+--- Convert world coordinates to screen coordinates
+function world_to_screen(self, world_x, world_y)
+    local screen_x = (world_x - self.current_x) * self.zoom + self.screen_w * 0.5
+    local screen_y = self.screen_h * 0.5 - (world_y - self.current_y) * self.zoom
+    return screen_x, screen_y
+end
+
+--- Check if a world position is visible on screen
+function is_visible(self, world_x, world_y, margin)
+    margin = margin or 100
+    local half_w = self.view_w * 0.5 + margin
+    local half_h = self.view_h * 0.5 + margin
+    return math.abs(world_x - self.current_x) < half_w and
+           math.abs(world_y - self.current_y) < half_h
+end

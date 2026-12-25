@@ -1,0 +1,115 @@
+-- FUN MILITIA — Custom Render Script
+-- Layered 2D rendering with camera integration
+-- Clear color matches pale sage outdoor sky atmosphere
+local CLEAR_COLOR = vmath.vector4(0.83, 0.88, 0.82, 1.0)
+
+local BUFFER_COLOR = (graphics and graphics.BUFFER_TYPE_COLOR0_BIT) or (render and render.BUFFER_COLOR_BIT) or 1
+local BUFFER_DEPTH = (graphics and graphics.BUFFER_TYPE_DEPTH_BIT) or (render and render.BUFFER_DEPTH_BIT) or 2
+local BUFFER_STENCIL = (graphics and graphics.BUFFER_TYPE_STENCIL_BIT) or (render and render.BUFFER_STENCIL_BIT) or 4
+
+local STATE_BLEND = (graphics and graphics.STATE_BLEND) or (render and render.STATE_BLEND)
+local STATE_DEPTH_TEST = (graphics and graphics.STATE_DEPTH_TEST) or (render and render.STATE_DEPTH_TEST)
+local STATE_CULL_FACE = (graphics and graphics.STATE_CULL_FACE) or (render and render.STATE_CULL_FACE)
+local STATE_STENCIL_TEST = (graphics and graphics.STATE_STENCIL_TEST) or (render and render.STATE_STENCIL_TEST)
+
+local BLEND_SRC_ALPHA = (graphics and graphics.BLEND_FACTOR_SRC_ALPHA) or (render and render.BLEND_SRC_ALPHA)
+local BLEND_ONE_MINUS_SRC_ALPHA = (graphics and graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA) or (render and render.BLEND_ONE_MINUS_SRC_ALPHA)
+
+function init(self)
+    self.tile_pred = render.predicate({"tile"})
+    self.gui_pred = render.predicate({"gui"})
+    self.particle_pred = render.predicate({"particle"})
+    self.debug_text_pred = render.predicate({"debug_text"})
+
+    self.clear_color = vmath.vector4(CLEAR_COLOR)
+    self.clear_buffers = {
+        [BUFFER_COLOR] = self.clear_color,
+        [BUFFER_DEPTH] = 1,
+        [BUFFER_STENCIL] = 0
+    }
+
+    -- Camera matrices (updated via message from camera.script)
+    self.view = vmath.matrix4()
+    self.projection = vmath.matrix4()
+
+    self.window_width = render.get_window_width()
+    self.window_height = render.get_window_height()
+    self.config_width = render.get_width()
+    self.config_height = render.get_height()
+
+    -- Default projection until camera sends one
+    self.projection = vmath.matrix4_orthographic(
+        0, self.config_width,
+        0, self.config_height,
+        -1, 1
+    )
+end
+
+function update(self)
+    local window_width = render.get_window_width()
+    local window_height = render.get_window_height()
+    if window_width == 0 or window_height == 0 then
+        return
+    end
+    self.window_width = window_width
+    self.window_height = window_height
+
+    -- Clear
+    render.set_depth_mask(true)
+    render.set_stencil_mask(0xff)
+    render.clear(self.clear_buffers)
+
+    -- Viewport
+    render.set_viewport(0, 0, window_width, window_height)
+
+    -- ====== WORLD PASS ======
+    -- Use camera view & projection for game world
+    render.set_view(self.view)
+    render.set_projection(self.projection)
+
+    -- Enable blending for sprites
+    if STATE_BLEND then render.enable_state(STATE_BLEND) end
+    if BLEND_SRC_ALPHA and BLEND_ONE_MINUS_SRC_ALPHA then
+        render.set_blend_func(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA)
+    end
+    if STATE_DEPTH_TEST then render.disable_state(STATE_DEPTH_TEST) end
+    if STATE_CULL_FACE then render.disable_state(STATE_CULL_FACE) end
+    if STATE_STENCIL_TEST then render.disable_state(STATE_STENCIL_TEST) end
+
+    -- Draw world sprites (backgrounds, terrain, players, projectiles, effects, labels)
+    render.draw(self.tile_pred)
+
+    -- Draw particles (effects layer)
+    render.draw(self.particle_pred)
+
+    -- Draw debug
+    render.draw_debug3d()
+
+    -- ====== GUI PASS ======
+    -- GUI uses screen-space projection (not affected by camera)
+    render.set_view(vmath.matrix4())
+    render.set_projection(vmath.matrix4_orthographic(
+        0, window_width,
+        0, window_height,
+        -1, 1
+    ))
+
+    if STATE_STENCIL_TEST then render.enable_state(STATE_STENCIL_TEST) end
+    render.draw(self.gui_pred)
+    render.draw(self.debug_text_pred)
+    if STATE_STENCIL_TEST then render.disable_state(STATE_STENCIL_TEST) end
+    if STATE_BLEND then render.disable_state(STATE_BLEND) end
+end
+
+function on_message(self, message_id, message)
+    if message_id == hash("clear_color") then
+        self.clear_color = message.color
+        self.clear_buffers[BUFFER_COLOR] = self.clear_color
+    elseif message_id == hash("set_view_projection") then
+        self.view = message.view
+        self.projection = message.projection
+    elseif message_id == hash("window_resized") then
+        self.window_width = message.width
+        self.window_height = message.height
+    end
+end

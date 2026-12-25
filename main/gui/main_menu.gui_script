@@ -1,0 +1,403 @@
+-- ============================================================================
+-- FUN MILITIA — Main Menu GUI Script
+-- Handles BATTLE (online/offline), Custom Games room browser, Leaderboard/Ranks,
+-- Avatar customization, Armory, Crates, Profile persistence, and Railway sync.
+-- ============================================================================
+
+local MAPS = { "outpost", "catacombs", "hightower" }
+local MODES = { "ffa", "tdm", "survival", "practice" }
+local AVATAR_COLORS = {
+    { hex = "#f59e0b", r = 0.96, g = 0.62, b = 0.04 },
+    { hex = "#3b82f6", r = 0.23, g = 0.51, b = 0.96 },
+    { hex = "#10b981", r = 0.06, g = 0.72, b = 0.51 },
+    { hex = "#ef4444", r = 0.94, g = 0.27, b = 0.27 },
+    { hex = "#8b5cf6", r = 0.55, g = 0.36, b = 0.96 },
+}
+
+local INTERACTIVE_BUTTONS = {
+    "btn_quick_match",
+    "btn_play_custom",
+    "btn_open_crate",
+    "btn_nav_avatar",
+    "btn_nav_armory",
+    "btn_nav_store",
+    "btn_nav_rewards",
+    "btn_nav_friends",
+    "btn_settings",
+    "slot_2_card",
+    "slot_3_card",
+    "slot_4_card",
+}
+
+local MODAL_BUTTONS = {
+    "btn_modal_close",
+    "btn_modal_primary",
+    "btn_modal_secondary",
+    "modal_row_1",
+    "modal_row_2",
+    "modal_row_3",
+    "modal_row_4",
+}
+
+local ALL_MENU_NODES = {
+    "bg_sky", "bg_mountains", "bg_trees", "bg_ground", "bg_grass_edge",
+    "soldier_character", "badge_profile", "txt_profile_level", "txt_profile_name",
+    "btn_settings", "banner_battle_pass", "txt_battle_pass", "card_cash", "txt_cash",
+    "card_coin", "txt_coin", "btn_nav_avatar", "txt_nav_avatar", "btn_nav_armory",
+    "txt_nav_armory", "btn_nav_store", "txt_nav_store", "btn_nav_rewards",
+    "txt_nav_rewards", "btn_nav_friends", "txt_nav_friends", "slot_1_card",
+    "slot_1_crate", "btn_open_crate", "slot_2_card", "txt_slot_2", "slot_3_card",
+    "txt_slot_3", "slot_4_card", "txt_slot_4", "txt_custom_games", "btn_play_custom",
+    "txt_play_custom", "btn_quick_match", "txt_battle", "txt_status_banner"
+}
+
+local function set_all_enabled(enabled)
+    for _, nid in ipairs(ALL_MENU_NODES) do
+        local ok, n = pcall(gui.get_node, nid)
+        if ok and n then
+            gui.set_enabled(n, enabled)
+        end
+    end
+end
+
+local function set_modal_visible(self, visible)
+    self.modal_open = visible
+    local ok, panel = pcall(gui.get_node, "modal_panel")
+    if ok and panel then
+        gui.set_enabled(panel, visible)
+    end
+end
+
+local function format_number(n)
+    local s = tostring(math.floor(n or 0))
+    return s:reverse():gsub("(%d%d%d)", "%1 "):reverse():gsub("^ ", "")
+end
+
+local function update_config_cards(self)
+    local m_name = string.upper(MAPS[self.map_idx] or "outpost")
+    local g_mode = string.upper(MODES[self.mode_idx] or "ffa")
+    local net_mode = self.online_enabled and "ONLINE" or "OFFLINE"
+
+    pcall(gui.set_text, gui.get_node("txt_slot_2"), "MAP:\n" .. m_name)
+    pcall(gui.set_text, gui.get_node("txt_slot_3"), "MODE:\n" .. g_mode)
+    pcall(gui.set_text, gui.get_node("txt_slot_4"), "SERVER:\n" .. net_mode)
+
+    local battle_label = (self.online_enabled and g_mode ~= "PRACTICE") and "BATTLE" or "BOTS MATCH"
+    pcall(gui.set_text, gui.get_node("txt_battle"), battle_label)
+end
+
+local function update_profile_ui(self)
+    pcall(gui.set_text, gui.get_node("txt_profile_name"), self.player_name or "Soldier")
+    pcall(gui.set_text, gui.get_node("txt_profile_level"), tostring(self.level or 1))
+    pcall(gui.set_text, gui.get_node("txt_coin"), format_number(self.coins))
+    pcall(gui.set_text, gui.get_node("txt_cash"), tostring(self.cash or 0))
+
+    local soldier = gui.get_node("soldier_character")
+    if soldier then
+        local c = AVATAR_COLORS[self.color_idx] or AVATAR_COLORS[1]
+        gui.set_color(soldier, vmath.vector4(c.r, c.g, c.b, 1.0))
+    end
+end
+
+local function refresh_custom_modal_rows(self)
+    gui.set_text(gui.get_node("modal_title"), "CUSTOM GAMES (" .. string.upper(MAPS[self.map_idx]) .. " / " .. string.upper(MODES[self.mode_idx]) .. ")")
+    gui.set_text(gui.get_node("modal_subtitle"), self.modal_status or "Public Railway rooms")
+    gui.set_text(gui.get_node("txt_modal_primary"), "CREATE ONLINE")
+    gui.set_text(gui.get_node("txt_modal_secondary"), "OFFLINE BOTS")
+
+    for i = 1, 4 do
+        local room = self.rooms and self.rooms[i]
+        local txt_node = gui.get_node("modal_row_txt_" .. i)
+        if room then
+            gui.set_text(txt_node, string.format("JOIN ROOM [%s]  |  %s  |  %s  |  %d/%d",
+                room.code or "?", string.upper(room.mapId or "outpost"),
+                string.upper(room.mode or "ffa"), room.players or 0, room.maxPlayers or 6))
+        elseif i == 1 then
+            gui.set_text(txt_node, "No active public rooms yet - tap CREATE ONLINE!")
+        else
+            gui.set_text(txt_node, "-")
+        end
+    end
+end
+
+local function refresh_leaderboard_modal_rows(self)
+    gui.set_text(gui.get_node("modal_title"), "GLOBAL RANKS & SERVER STATUS")
+    gui.set_text(gui.get_node("modal_subtitle"), self.modal_status or "Railway live leaderboard")
+    gui.set_text(gui.get_node("txt_modal_primary"), "REFRESH")
+    gui.set_text(gui.get_node("txt_modal_secondary"), "QUICK MATCH")
+
+    for i = 1, 4 do
+        local e = self.leaderboard and self.leaderboard[i]
+        local txt_node = gui.get_node("modal_row_txt_" .. i)
+        if e then
+            gui.set_text(txt_node, string.format("#%d  %-14s  LV.%d   %dK / %dD   %dW",
+                i, e.displayName or e.username or "Soldier", e.level or 1,
+                e.kills or 0, e.deaths or 0, e.wins or 0))
+        elseif i == 1 then
+            gui.set_text(txt_node, "Play online matches to climb the global leaderboard!")
+        else
+            gui.set_text(txt_node, "-")
+        end
+    end
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.active = true
+    self.coins = 1120
+    self.cash = 71
+    self.level = 1
+    self.player_name = "Soldier"
+    self.map_idx = 1
+    self.mode_idx = 1
+    self.color_idx = 1
+    self.online_enabled = true
+    self.modal_open = false
+    self.modal_mode = "custom"
+    self.modal_status = ""
+    self.rooms = {}
+    self.leaderboard = {}
+
+    local soldier = gui.get_node("soldier_character")
+    if soldier then
+        local pos = gui.get_position(soldier)
+        gui.animate(soldier, "position.y", pos.y + 8, gui.EASING_INOUTSINE, 1.8, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+    end
+
+    local battle_btn = gui.get_node("btn_quick_match")
+    if battle_btn then
+        local bs = gui.get_scale(battle_btn)
+        gui.animate(battle_btn, gui.PROP_SCALE, vmath.vector3(bs.x * 1.03, bs.y * 1.03, bs.z),
+            gui.EASING_INOUTSINE, 1.0, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+    end
+
+    set_modal_visible(self, false)
+    update_config_cards(self)
+    update_profile_ui(self)
+end
+
+function final(self)
+    msg.post(".", "release_input_focus")
+end
+
+local function handle_modal_click(self, btn_id)
+    if btn_id == "btn_modal_close" then
+        set_modal_visible(self, false)
+        return
+    end
+
+    if self.modal_mode == "custom" then
+        if btn_id == "btn_modal_primary" then
+            set_modal_visible(self, false)
+            msg.post("/game_controller#script", "menu_action", {
+                action = "create_online_room",
+                map = MAPS[self.map_idx],
+                mode = MODES[self.mode_idx],
+            })
+        elseif btn_id == "btn_modal_secondary" then
+            set_modal_visible(self, false)
+            msg.post("/game_controller#script", "menu_action", {
+                action = "start_offline_custom",
+                map = MAPS[self.map_idx],
+                mode = MODES[self.mode_idx],
+            })
+        else
+            local idx = tonumber(btn_id:match("modal_row_(%d+)"))
+            local room = idx and self.rooms and self.rooms[idx]
+            if room and room.code then
+                set_modal_visible(self, false)
+                msg.post("/game_controller#script", "menu_action", {
+                    action = "join_online_room",
+                    room_code = room.code,
+                })
+            end
+        end
+    elseif self.modal_mode == "ranks" then
+        if btn_id == "btn_modal_primary" then
+            self.modal_status = "Refreshing..."
+            refresh_leaderboard_modal_rows(self)
+            msg.post("/game_controller#script", "menu_action", { action = "fetch_leaderboard" })
+        elseif btn_id == "btn_modal_secondary" then
+            set_modal_visible(self, false)
+            msg.post("/game_controller#script", "menu_action", { action = "quick_match" })
+        end
+    end
+end
+
+local function handle_button_click(self, btn_id)
+    local node = gui.get_node(btn_id)
+    if node then
+        local orig = gui.get_scale(node)
+        gui.animate(node, gui.PROP_SCALE, orig * 0.92, gui.EASING_OUTQUAD, 0.06, 0, function()
+            gui.animate(node, gui.PROP_SCALE, orig, gui.EASING_OUTBACK, 0.14)
+        end)
+    end
+    msg.post("/game_controller#script", "menu_action", { action = "ui_click" })
+
+    if btn_id == "btn_quick_match" then
+        local mode = MODES[self.mode_idx]
+        if self.online_enabled and mode ~= "practice" then
+            msg.post("/game_controller#script", "menu_action", {
+                action = "quick_match",
+                map = MAPS[self.map_idx],
+                mode = mode,
+            })
+        else
+            msg.post("/game_controller#script", "menu_action", {
+                action = "start_offline_custom",
+                map = MAPS[self.map_idx],
+                mode = mode,
+            })
+        end
+
+    elseif btn_id == "btn_play_custom" then
+        self.modal_mode = "custom"
+        self.modal_status = "Querying Railway server..."
+        set_modal_visible(self, true)
+        refresh_custom_modal_rows(self)
+        msg.post("/game_controller#script", "menu_action", { action = "fetch_rooms" })
+
+    elseif btn_id == "btn_nav_friends" then
+        self.modal_mode = "ranks"
+        self.modal_status = "Loading global leaderboard..."
+        set_modal_visible(self, true)
+        refresh_leaderboard_modal_rows(self)
+        msg.post("/game_controller#script", "menu_action", { action = "fetch_leaderboard" })
+
+    elseif btn_id == "slot_2_card" then
+        self.map_idx = (self.map_idx % #MAPS) + 1
+        update_config_cards(self)
+        msg.post("/game_controller#script", "set_match_config", {
+            map = MAPS[self.map_idx], mode = MODES[self.mode_idx], online = self.online_enabled
+        })
+
+    elseif btn_id == "slot_3_card" then
+        self.mode_idx = (self.mode_idx % #MODES) + 1
+        update_config_cards(self)
+        msg.post("/game_controller#script", "set_match_config", {
+            map = MAPS[self.map_idx], mode = MODES[self.mode_idx], online = self.online_enabled
+        })
+
+    elseif btn_id == "slot_4_card" then
+        self.online_enabled = not self.online_enabled
+        update_config_cards(self)
+        msg.post("/game_controller#script", "set_match_config", {
+            map = MAPS[self.map_idx], mode = MODES[self.mode_idx], online = self.online_enabled
+        })
+
+    elseif btn_id == "btn_open_crate" then
+        self.coins = self.coins + 250
+        self.cash = self.cash + 15
+        update_profile_ui(self)
+        msg.post("/game_controller#script", "menu_action", {
+            action = "crate_reward", delta_coins = 250, delta_cash = 15
+        })
+        local crate_node = gui.get_node("slot_1_crate")
+        if crate_node then
+            local cs = gui.get_scale(crate_node)
+            gui.animate(crate_node, gui.PROP_SCALE, cs * 1.25, gui.EASING_OUTBACK, 0.25, 0, function()
+                gui.animate(crate_node, gui.PROP_SCALE, cs, gui.EASING_INOUTSINE, 0.2)
+            end)
+        end
+
+    elseif btn_id == "btn_nav_armory" then
+        msg.post("/game_controller#script", "menu_action", { action = "loadout" })
+
+    elseif btn_id == "btn_settings" then
+        msg.post("/game_controller#script", "menu_action", { action = "settings" })
+
+    elseif btn_id == "btn_nav_avatar" then
+        self.color_idx = (self.color_idx % #AVATAR_COLORS) + 1
+        update_profile_ui(self)
+        local c = AVATAR_COLORS[self.color_idx]
+        msg.post("/game_controller#script", "set_avatar", { color = c.hex })
+        local soldier = gui.get_node("soldier_character")
+        if soldier then
+            gui.animate(soldier, gui.PROP_ROTATION, vmath.vector4(0, 0, 0.05, 0.998),
+                gui.EASING_INOUTSINE, 0.14, 0, function()
+                    gui.animate(soldier, gui.PROP_ROTATION, vmath.vector4(0, 0, 0, 1), gui.EASING_OUTSINE, 0.12)
+                end)
+        end
+
+    elseif btn_id == "btn_nav_rewards" or btn_id == "btn_nav_store" then
+        self.coins = self.coins + 100
+        update_profile_ui(self)
+        msg.post("/game_controller#script", "menu_action", {
+            action = "crate_reward", delta_coins = 100, delta_cash = 0
+        })
+    end
+end
+
+function on_input(self, action_id, action)
+    if not self.active then return false end
+    if action_id ~= hash("touch") and action_id ~= hash("fire") then
+        return false
+    end
+
+    if action.released then
+        if self.modal_open then
+            for _, btn_id in ipairs(MODAL_BUTTONS) do
+                local ok, node = pcall(gui.get_node, btn_id)
+                if ok and node and gui.pick_node(node, action.x, action.y) then
+                    handle_modal_click(self, btn_id)
+                    return true
+                end
+            end
+            return true
+        end
+
+        for _, btn_id in ipairs(INTERACTIVE_BUTTONS) do
+            local ok, node = pcall(gui.get_node, btn_id)
+            if ok and node and gui.pick_node(node, action.x, action.y) then
+                handle_button_click(self, btn_id)
+                return true
+            end
+        end
+    end
+
+    return self.modal_open
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("show") then
+        self.active = true
+        set_all_enabled(true)
+        set_modal_visible(self, false)
+        update_config_cards(self)
+        update_profile_ui(self)
+
+    elseif message_id == hash("hide") then
+        self.active = false
+        set_modal_visible(self, false)
+        set_all_enabled(false)
+
+    elseif message_id == hash("status_banner") then
+        pcall(gui.set_text, gui.get_node("txt_status_banner"), message.text or "")
+
+    elseif message_id == hash("update_profile") then
+        if message.name then self.player_name = message.name end
+        if message.level then self.level = message.level end
+        if message.coins then self.coins = message.coins end
+        if message.cash then self.cash = message.cash end
+        if message.color then
+            for idx, c in ipairs(AVATAR_COLORS) do
+                if c.hex == message.color then self.color_idx = idx break end
+            end
+        end
+        update_profile_ui(self)
+
+    elseif message_id == hash("update_rooms") then
+        self.rooms = message.rooms or {}
+        self.modal_status = message.status_text or (tostring(#self.rooms) .. " public room(s) online")
+        if self.modal_open and self.modal_mode == "custom" then
+            refresh_custom_modal_rows(self)
+        end
+
+    elseif message_id == hash("update_leaderboard") then
+        self.leaderboard = message.entries or {}
+        self.modal_status = message.health_text or "Leaderboard updated"
+        if self.modal_open and self.modal_mode == "ranks" then
+            refresh_leaderboard_modal_rows(self)
+        end
+    end
+end

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fun Militia — Native Android Arena & Live Operations Portal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">FM</div>
+      <div>
+        <h1>FUN MILITIA</h1>
+        <p class="subtitle">Native Android 2D Jetpack Shooter · Live Railway Command Center</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="status-pill" class="pill pill-loading">Checking Server...</span>
+      <button id="btn-refresh" class="btn-secondary">Refresh Now</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-grid">
+      <div class="card hero-card">
+        <h2>Authoritative 30Hz Multiplayer + Native Android Build</h2>
+        <p class="lead">
+          Jetpack physics, 17 weapons, destructible-bounce saw blades, frag/gas/EMP grenades,
+          twin-stick mobile controls, and persistent PostgreSQL stats synchronized in real time.
+        </p>
+        <div class="endpoint-box">
+          <label for="api-input">Railway Backend URL:</label>
+          <div class="endpoint-row">
+            <input id="api-input" type="url" placeholder="https://your-server.up.railway.app" />
+            <button id="btn-connect-api" class="btn-primary">Connect</button>
+          </div>
+          <small id="ws-hint">WebSocket endpoint: —</small>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-tile">
+            <span class="stat-label">Active Rooms</span>
+            <strong id="stat-rooms">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Online Players</span>
+            <strong id="stat-players">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">PostgreSQL</span>
+            <strong id="stat-db">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Uptime</span>
+            <strong id="stat-uptime">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card android-card">
+        <div class="card-head">
+          <h3>Native Android App</h3>
+          <span class="tag">com.funmilitia.game</span>
+        </div>
+        <ul class="spec-list">
+          <li><strong>Engine:</strong> Defold 1.14.1 (ARMv7 + ARM64 native + LuaJIT)</li>
+          <li><strong>Controls:</strong> Twin-Stick Jetpack &amp; Aim + Zoom / Grenade / Melee / Reload / Swap</li>
+          <li><strong>Maps:</strong> Outpost · Catacombs · Hightower</li>
+          <li><strong>Modes:</strong> FFA · TDM · Survival · Offline Practice Bots</li>
+          <li><strong>Artifacts:</strong> Signed Release APK &amp; Google Play AAB</li>
+        </ul>
+        <div class="cta-row">
+          <a id="repo-link" class="btn-primary" target="_blank" rel="noopener noreferrer">View GitHub Source</a>
+          <a href="#controls-guide" class="btn-secondary">Controls &amp; Weapons</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-two">
+      <div class="card">
+        <div class="card-head">
+          <h3>Live Public Rooms</h3>
+          <span id="rooms-count" class="tag">0 open</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room Code</th>
+                <th>Map</th>
+                <th>Mode</th>
+                <th>Players</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-body">
+              <tr><td colspan="5" class="muted">Loading live rooms...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Global Leaderboard</h3>
+          <div class="tabs" id="mode-tabs">
+            <button class="tab active" data-mode="ffa">FFA</button>
+            <button class="tab" data-mode="tdm">TDM</button>
+            <button class="tab" data-mode="survival">Survival</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Soldier</th>
+                <th>Lv</th>
+                <th>Kills</th>
+                <th>Deaths</th>
+                <th>Wins</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <tr><td colspan="6" class="muted">Loading leaderboard...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-two" id="controls-guide">
+      <div class="card">
+        <div class="card-head">
+          <h3>Recent Matches</h3>
+          <span id="matches-count" class="tag">History</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Map</th>
+                <th>Mode</th>
+                <th>Players</th>
+                <th>Winner</th>
+              </tr>
+            </thead>
+            <tbody id="matches-body">
+              <tr><td colspan="5" class="muted">Loading recent matches...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Controls &amp; Arsenal Reference</h3>
+          <span class="tag">17 Weapons</span>
+        </div>
+        <div class="guide-cols">
+          <div>
+            <h4>Mobile Twin-Stick</h4>
+            <ul class="compact-list">
+              <li><strong>Left Stick:</strong> Run left/right · Pull UP for Jetpack</li>
+              <li><strong>Right Stick:</strong> 360° Aim + Auto-Fire</li>
+              <li><strong>Buttons:</strong> Grenade (hold to cook) · Punch · Zoom · Reload · Swap · Pickup</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Loadout Presets</h4>
+            <ul class="compact-list">
+              <li><strong>Infantry:</strong> M4 Carbine + Mini Uzi</li>
+              <li><strong>CQB:</strong> Mossberg 500 + Mini Uzi</li>
+              <li><strong>Sniper:</strong> AWP Sniper + Magnum</li>
+              <li><strong>Heavy / Saw / Pyro:</strong> SMAW, Saw Gun, Flamethrower</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Fun Militia · Native Android APK/AAB + Go Authoritative Server + PostgreSQL</span>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

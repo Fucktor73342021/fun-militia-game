@@ -1,0 +1,1928 @@
+script: "/main/gui/main_menu.gui_script"
+fonts {
+  name: "game_font"
+  font: "/assets/fonts/game_font.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/images/ui.atlas"
+}
+textures {
+  name: "environment"
+  texture: "/assets/images/environment.atlas"
+}
+background_color {
+  x: 0.83
+  y: 0.88
+  z: 0.82
+  w: 1.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 1280.0
+    y: 720.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "environment/sky_gradient"
+  id: "bg_sky"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 340.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 1280.0
+    y: 380.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "environment/mountains_mid"
+  id: "bg_mountains"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 260.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 1280.0
+    y: 320.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "environment/mountains_near"
+  id: "bg_trees"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 1280.0
+    y: 160.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.57
+    y: 0.54
+    z: 0.50
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "bg_ground"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 160.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 5.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 256.0
+    y: 45.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "environment/grass_patch"
+  id: "bg_grass_edge"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 330.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 270.0
+    y: 355.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/lobby_soldier"
+  id: "soldier_character"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 140.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 230.0
+    y: 56.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/badge_profile"
+  id: "badge_profile"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 104.0
+    y: 675.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.75
+    y: 0.75
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 30.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.1
+    y: 0.1
+    z: 0.1
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "2"
+  font: "game_font"
+  id: "txt_profile_level"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 135.0
+    y: 680.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.52
+    y: 0.52
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 160.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Recruit Terror"
+  font: "game_font"
+  id: "txt_profile_name"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 285.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.75
+    y: 0.75
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_settings"
+  id: "btn_settings"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 540.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 320.0
+    y: 54.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/banner_battle_pass"
+  id: "banner_battle_pass"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 550.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "BATTLE PASS   1w 4d"
+  font: "game_font"
+  id: "txt_battle_pass"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 840.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 130.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/card_cash"
+  id: "card_cash"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 845.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "71"
+  font: "game_font"
+  id: "txt_cash"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1010.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 140.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/card_coin"
+  id: "card_coin"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1015.0
+    y: 672.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 90.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "1 120"
+  font: "game_font"
+  id: "txt_coin"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 535.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_nav_avatar"
+  id: "btn_nav_avatar"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 506.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.45
+    y: 0.45
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Avatar"
+  font: "game_font"
+  id: "txt_nav_avatar"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 425.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_nav_armory"
+  id: "btn_nav_armory"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 396.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.45
+    y: 0.45
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Armory"
+  font: "game_font"
+  id: "txt_nav_armory"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 315.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_nav_store"
+  id: "btn_nav_store"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 80.0
+    y: 286.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.45
+    y: 0.45
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Store"
+  font: "game_font"
+  id: "txt_nav_store"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1200.0
+    y: 535.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_nav_rewards"
+  id: "btn_nav_rewards"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1200.0
+    y: 506.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.45
+    y: 0.45
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Rewards"
+  font: "game_font"
+  id: "txt_nav_rewards"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1200.0
+    y: 425.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 84.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_nav_friends"
+  id: "btn_nav_friends"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1200.0
+    y: 396.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.45
+    y: 0.45
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Friends"
+  font: "game_font"
+  id: "txt_nav_friends"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 340.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/crate_slot_active"
+  id: "slot_1_card"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 340.0
+    y: 95.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 75.0
+    y: 75.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/loot_crate"
+  id: "slot_1_crate"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 340.0
+    y: 34.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 90.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "OPEN"
+  font: "game_font"
+  id: "btn_open_crate"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 460.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/crate_slot_empty"
+  id: "slot_2_card"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 460.0
+    y: 34.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.42
+    y: 0.42
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.7
+    y: 0.85
+    z: 0.75
+    w: 0.8
+  }
+  type: TYPE_TEXT
+  text: "CRATE SLOT"
+  font: "game_font"
+  id: "txt_slot_2"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 580.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/crate_slot_empty"
+  id: "slot_3_card"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 580.0
+    y: 34.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.42
+    y: 0.42
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.7
+    y: 0.85
+    z: 0.75
+    w: 0.8
+  }
+  type: TYPE_TEXT
+  text: "CRATE SLOT"
+  font: "game_font"
+  id: "txt_slot_3"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 700.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/crate_slot_empty"
+  id: "slot_4_card"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 700.0
+    y: 34.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.42
+    y: 0.42
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 110.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.7
+    y: 0.85
+    z: 0.75
+    w: 0.8
+  }
+  type: TYPE_TEXT
+  text: "CRATE SLOT"
+  font: "game_font"
+  id: "txt_slot_4"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 915.0
+    y: 125.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.42
+    y: 0.42
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 150.0
+    y: 20.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.95
+    y: 0.95
+    z: 0.95
+    w: 0.9
+  }
+  type: TYPE_TEXT
+  text: "Custom Games"
+  font: "game_font"
+  id: "txt_custom_games"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 915.0
+    y: 92.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 210.0
+    y: 56.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_battle"
+  id: "btn_play_custom"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 915.0
+    y: 92.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.42
+    y: 0.42
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.1
+    y: 0.1
+    z: 0.1
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "PLAY CUSTOM"
+  font: "game_font"
+  id: "txt_play_custom"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 980.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 56.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_battle"
+  id: "btn_quick_match"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 980.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.85
+    y: 0.85
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 180.0
+    y: 40.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.08
+    y: 0.08
+    z: 0.08
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "BATTLE"
+  font: "game_font"
+  id: "txt_battle"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 660.0
+    z: 0.2
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 640.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 0.92
+    z: 0.4
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Online Multiplayer Ready"
+  font: "game_font"
+  id: "txt_status_banner"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+    z: 0.6
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 720.0
+    y: 440.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.07
+    y: 0.1
+    z: 0.15
+    w: 0.96
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "modal_panel"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 185.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.78
+    y: 0.78
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 620.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 0.85
+    z: 0.2
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "CUSTOM GAMES"
+  font: "game_font"
+  id: "modal_title"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 148.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.56
+    y: 0.56
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 660.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.72
+    y: 0.88
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Select a live room or launch a new match"
+  font: "game_font"
+  id: "modal_subtitle"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 95.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 640.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.14
+    y: 0.22
+    z: 0.32
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "modal_row_1"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.56
+    y: 0.56
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 600.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Loading..."
+  font: "game_font"
+  id: "modal_row_txt_1"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_row_1"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 42.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 640.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.14
+    y: 0.22
+    z: 0.32
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "modal_row_2"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.56
+    y: 0.56
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 600.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "modal_row_txt_2"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_row_2"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: -11.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 640.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.14
+    y: 0.22
+    z: 0.32
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "modal_row_3"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.56
+    y: 0.56
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 600.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "modal_row_txt_3"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_row_3"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: -64.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 640.0
+    y: 42.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.14
+    y: 0.22
+    z: 0.32
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "modal_row_4"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.56
+    y: 0.56
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 600.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "modal_row_txt_4"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "modal_row_4"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: -145.0
+    y: -148.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.15
+    y: 0.68
+    z: 0.35
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "btn_modal_primary"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.62
+    y: 0.62
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 220.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "CREATE ONLINE"
+  font: "game_font"
+  id: "txt_modal_primary"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "btn_modal_primary"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 145.0
+    y: -148.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.22
+    y: 0.45
+    z: 0.78
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "btn_modal_secondary"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.62
+    y: 0.62
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 220.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "OFFLINE BOTS"
+  font: "game_font"
+  id: "txt_modal_secondary"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "btn_modal_secondary"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 322.0
+    y: 185.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 44.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.78
+    y: 0.2
+    z: 0.2
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "btn_modal_close"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  parent: "modal_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.1
+    w: 1.0
+  }
+  scale {
+    x: 0.72
+    y: 0.72
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 40.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "X"
+  font: "game_font"
+  id: "txt_modal_close"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "btn_modal_close"
+  inherit_alpha: true
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT
+max_nodes: 512

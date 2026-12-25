@@ -1,0 +1,113 @@
+-- ============================================================================
+-- FUN MILITIA — Loadout GUI Script
+-- Preset selection for weapon loadouts
+-- ============================================================================
+
+local PRESETS = {
+    { id = "infantry", btn = "btn_infantry", name = "INFANTRY", primary = "m4", secondary = "uzi" },
+    { id = "cqb",      btn = "btn_cqb",      name = "CQB",      primary = "shotgun", secondary = "uzi" },
+    { id = "sniper",   btn = "btn_sniper",   name = "SNIPER",   primary = "sniper", secondary = "revolver" },
+    { id = "heavy",    btn = "btn_heavy",    name = "HEAVY",    primary = "rocket", secondary = "mp5" },
+    { id = "saw",      btn = "btn_saw",      name = "SAW",      primary = "sawgun", secondary = "revolver" },
+    { id = "pyro",     btn = "btn_pyro",     name = "PYRO",     primary = "flamethrower", secondary = "ak47" },
+}
+
+-- All root-level GUI node IDs to show/hide
+local ALL_NODES = {
+    "loadout_title", "selected_text", "btn_back", "bg_panel",
+    "btn_infantry", "btn_cqb", "btn_sniper", "btn_heavy", "btn_saw", "btn_pyro",
+}
+
+local function set_all_visible(self, visible)
+    for _, node_id in ipairs(ALL_NODES) do
+        local ok, node = pcall(gui.get_node, node_id)
+        if ok and node then
+            gui.set_enabled(node, visible)
+        end
+    end
+    self.visible = visible
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.selected = "infantry"
+    self.visible = false
+    self.button_nodes = {}
+    for _, p in ipairs(PRESETS) do
+        local ok, node = pcall(gui.get_node, p.btn)
+        if ok and node then
+            self.button_nodes[p.btn] = node
+        end
+    end
+    local ok, back = pcall(gui.get_node, "btn_back")
+    self.back_node = ok and back or nil
+    update_selection(self)
+    -- Start hidden
+    set_all_visible(self, false)
+end
+
+function final(self)
+    msg.post(".", "release_input_focus")
+end
+
+function update_selection(self)
+    -- Highlight selected, dim others
+    for _, p in ipairs(PRESETS) do
+        local node = self.button_nodes[p.btn]
+        if node then
+            if p.id == self.selected then
+                gui.set_color(node, vmath.vector4(0.18, 0.8, 0.44, 1.0))
+            else
+                gui.set_color(node, vmath.vector4(0.17, 0.24, 0.31, 1.0))
+            end
+        end
+    end
+    local ok, selected_text = pcall(gui.get_node, "selected_text")
+    if ok and selected_text then
+        gui.set_text(selected_text, "SELECTED: " .. string.upper(self.selected))
+    end
+end
+
+function on_input(self, action_id, action)
+    if not self.visible then return false end
+    if (action_id ~= hash("touch") and action_id ~= hash("fire")) or not action.released then
+        return false
+    end
+
+    -- Check preset buttons
+    for _, p in ipairs(PRESETS) do
+        local node = self.button_nodes[p.btn]
+        if node and gui.pick_node(node, action.x, action.y) then
+            self.selected = p.id
+            update_selection(self)
+            -- Notify game controller
+            msg.post("/game_controller#script", "set_loadout", {
+                preset = p.id,
+                primary = p.primary,
+                secondary = p.secondary
+            })
+            -- Press animation
+            local scale = gui.get_scale(node)
+            gui.animate(node, gui.PROP_SCALE, scale * 0.9, gui.EASING_OUTCUBIC, 0.06, 0, function()
+                gui.animate(node, gui.PROP_SCALE, scale, gui.EASING_OUTBACK, 0.15)
+            end)
+            return true
+        end
+    end
+
+    -- Back button
+    if self.back_node and gui.pick_node(self.back_node, action.x, action.y) then
+        msg.post("/game_controller#script", "menu_action", { action = "back_to_menu" })
+        return true
+    end
+
+    return false
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("show") then
+        set_all_visible(self, true)
+    elseif message_id == hash("hide") then
+        set_all_visible(self, false)
+    end
+end

@@ -1,0 +1,48 @@
+-- ============================================================================
+-- FUN MILITIA — Audio Controller Script
+-- Attached to sfx_player.go to handle sound effect playback messages
+-- ============================================================================
+
+local audio_manager = require("main.modules.audio.audio_manager")
+
+function init(self)
+    -- Register all SFX sound URLs with the audio manager
+    local sfx_names = {
+        "pistol_fire", "rifle_fire", "shotgun_fire", "sniper_fire",
+        "rocket_fire", "saw_fire", "flame_fire",
+        "reload", "empty_clip", "weapon_swap",
+        "explosion", "grenade_throw", "grenade_bounce",
+        "jetpack_thrust", "jump", "land", "footstep",
+        "pickup", "melee_hit", "melee_swing",
+        "hit_marker", "headshot", "kill",
+        "death", "respawn",
+        "button_click", "match_start", "match_end",
+    }
+
+    for _, name in ipairs(sfx_names) do
+        audio_manager.register_sound(name, msg.url("#" .. name))
+    end
+
+    -- Map weapon sfx categories to actual sound names
+    audio_manager.register_sound("weapon_pistol", msg.url("#pistol_fire"))
+    audio_manager.register_sound("weapon_rifle", msg.url("#rifle_fire"))
+    audio_manager.register_sound("weapon_shotgun", msg.url("#shotgun_fire"))
+    audio_manager.register_sound("weapon_sniper", msg.url("#sniper_fire"))
+    audio_manager.register_sound("weapon_rocket", msg.url("#rocket_fire"))
+    audio_manager.register_sound("weapon_saw", msg.url("#saw_fire"))
+    audio_manager.register_sound("weapon_flame", msg.url("#flame_fire"))
+
+    print("[AUDIO] SFX controller initialized with " .. #sfx_names .. " sounds")
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("play_sfx") then
+        audio_manager.play_sfx(message.name, message.gain)
+    elseif message_id == hash("play_weapon") then
+        audio_manager.play_weapon_fire(message.sfx_type)
+    elseif message_id == hash("play_explosion") then
+        audio_manager.play_explosion()
+    elseif message_id == hash("set_sfx_volume") then
+        audio_manager.set_sfx_volume(message.volume)
+    end
+end

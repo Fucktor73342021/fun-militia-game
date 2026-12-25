@@ -1,0 +1,130 @@
+-- ============================================================================
+-- FUN MILITIA — Settings GUI Script
+-- Volume sliders, quality settings, and back button
+-- ============================================================================
+
+local MUSIC_VOLUME = 0.7
+local SFX_VOLUME = 0.8
+
+-- All root-level GUI node IDs to show/hide
+local ALL_NODES = {
+    "settings_title", "music_label", "sfx_label",
+    "music_slider_bg", "music_slider_fill",
+    "sfx_slider_bg", "sfx_slider_fill",
+    "btn_back", "bg_panel"
+}
+
+local function set_all_visible(self, visible)
+    for _, node_id in ipairs(ALL_NODES) do
+        local ok, node = pcall(gui.get_node, node_id)
+        if ok and node then
+            gui.set_enabled(node, visible)
+        end
+    end
+    self.visible = visible
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.music_volume = MUSIC_VOLUME
+    self.sfx_volume = SFX_VOLUME
+    self.dragging = nil
+    self.visible = false
+
+    -- Load saved settings
+    local saved = sys.load(sys.get_save_file("fun_militia", "settings"))
+    if saved and saved.music_volume then
+        self.music_volume = saved.music_volume
+        self.sfx_volume = saved.sfx_volume or SFX_VOLUME
+    end
+
+    update_sliders(self)
+    -- Start hidden
+    set_all_visible(self, false)
+end
+
+function final(self)
+    msg.post(".", "release_input_focus")
+end
+
+function update_sliders(self)
+    -- Music slider
+    local ok1, music_fill = pcall(gui.get_node, "music_slider_fill")
+    if ok1 and music_fill then
+        local s = gui.get_scale(music_fill)
+        s.x = math.max(0.01, self.music_volume)
+        gui.set_scale(music_fill, s)
+    end
+
+    -- SFX slider
+    local ok2, sfx_fill = pcall(gui.get_node, "sfx_slider_fill")
+    if ok2 and sfx_fill then
+        local s = gui.get_scale(sfx_fill)
+        s.x = math.max(0.01, self.sfx_volume)
+        gui.set_scale(sfx_fill, s)
+    end
+end
+
+function save_settings(self)
+    sys.save(sys.get_save_file("fun_militia", "settings"), {
+        music_volume = self.music_volume,
+        sfx_volume = self.sfx_volume,
+    })
+end
+
+function on_input(self, action_id, action)
+    if not self.visible then return false end
+
+    if action_id == hash("touch") or action_id == hash("fire") then
+        local back_node = gui.get_node("btn_back")
+        if action.released and gui.pick_node(back_node, action.x, action.y) then
+            save_settings(self)
+            msg.post("/game_controller#script", "menu_action", { action = "back_to_menu" })
+            return true
+        end
+
+        -- Slider dragging
+        local music_bg = gui.get_node("music_slider_bg")
+        local sfx_bg = gui.get_node("sfx_slider_bg")
+
+        if action.pressed then
+            if gui.pick_node(music_bg, action.x, action.y) then
+                self.dragging = "music"
+            elseif gui.pick_node(sfx_bg, action.x, action.y) then
+                self.dragging = "sfx"
+            end
+        end
+
+        if action.released then
+            self.dragging = nil
+        end
+
+        if self.dragging then
+            local bg_node = self.dragging == "music" and music_bg or sfx_bg
+            local pos = gui.get_position(bg_node)
+            local size = gui.get_size(bg_node)
+            local local_x = action.x - pos.x
+            local ratio = math.max(0, math.min(1, local_x / size.x))
+
+            if self.dragging == "music" then
+                self.music_volume = ratio
+                msg.post("/game_controller#script", "set_music_volume", { volume = ratio })
+            else
+                self.sfx_volume = ratio
+                msg.post("/game_controller#script", "set_sfx_volume", { volume = ratio })
+            end
+            update_sliders(self)
+            return true
+        end
+    end
+
+    return false
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("show") then
+        set_all_visible(self, true)
+    elseif message_id == hash("hide") then
+        set_all_visible(self, false)
+    end
+end

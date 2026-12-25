@@ -1,0 +1,1137 @@
+script: "/main/gui/hud.gui_script"
+fonts {
+  name: "hud_font"
+  font: "/assets/fonts/hud_font.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/images/ui.atlas"
+}
+textures {
+  name: "game"
+  texture: "/assets/images/game.atlas"
+}
+background_color {
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  w: 0.0
+}
+nodes {
+  position {
+    x: 210.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 360.0
+    y: 64.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/hud_stat_panel"
+  id: "hud_stat_panel"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 60.0
+    y: 686.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 170.0
+    y: 14.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.15
+    y: 0.15
+    z: 0.15
+    w: 0.85
+  }
+  type: TYPE_BOX
+  id: "health_bar_bg"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+  texture: "ui/bar_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 170.0
+    y: 14.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.85
+    y: 0.15
+    z: 0.52
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "health_bar_fill"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_STRETCH
+  parent: "health_bar_bg"
+  inherit_alpha: true
+  texture: "ui/bar_health"
+}
+nodes {
+  position {
+    x: 60.0
+    y: 666.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 170.0
+    y: 14.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.15
+    y: 0.15
+    z: 0.15
+    w: 0.85
+  }
+  type: TYPE_BOX
+  id: "fuel_bar_bg"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+  texture: "ui/bar_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 170.0
+    y: 14.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.12
+    y: 0.48
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "fuel_bar_fill"
+  pivot: PIVOT_W
+  adjust_mode: ADJUST_MODE_STRETCH
+  parent: "fuel_bar_bg"
+  inherit_alpha: true
+  texture: "ui/bar_fuel"
+}
+nodes {
+  position {
+    x: 320.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.8
+    y: 0.8
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 80.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "02:59"
+  font: "hud_font"
+  id: "timer_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1110.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 280.0
+    y: 64.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "ui/hud_weapon_panel"
+  id: "hud_weapon_panel"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1040.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.85
+    y: 0.85
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 50.0
+    y: 26.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_BOX
+  texture: "game/rifle"
+  id: "hud_weapon_icon"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1135.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.75
+    y: 0.75
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 120.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "030 | 150"
+  font: "hud_font"
+  id: "weapon_info"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1220.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 50.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "FRAG 3"
+  font: "hud_font"
+  id: "grenade_info"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 615.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.2
+    y: 0.35
+    z: 0.85
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "hud_font"
+  id: "kill_feed_1"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 590.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.2
+    y: 0.35
+    z: 0.85
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "hud_font"
+  id: "kill_feed_2"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 565.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.2
+    y: 0.35
+    z: 0.85
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "hud_font"
+  id: "kill_feed_3"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 540.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 24.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.2
+    y: 0.35
+    z: 0.85
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "hud_font"
+  id: "kill_feed_4"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 140.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 150.0
+    y: 150.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/joystick_base"
+  id: "ctrl_joystick_base"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 140.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 70.0
+    y: 70.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/joystick_thumb"
+  id: "ctrl_joystick_thumb"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 135.0
+    y: 480.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 75.0
+    y: 75.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_zoom"
+  id: "ctrl_btn_zoom"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 320.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 75.0
+    y: 75.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_grenade"
+  id: "ctrl_btn_grenade"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1140.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 150.0
+    y: 150.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/fire_joystick_base"
+  id: "ctrl_fire_base"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1140.0
+    y: 130.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 70.0
+    y: 70.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.95
+  }
+  type: TYPE_BOX
+  texture: "ui/fire_joystick_thumb"
+  id: "ctrl_fire_thumb"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 960.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 75.0
+    y: 75.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/btn_punch"
+  id: "ctrl_btn_punch"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 400.0
+    y: 120.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 0.75
+  }
+  type: TYPE_BOX
+  id: "respawn_overlay"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  visible: false
+}
+nodes {
+  position {
+    x: 0.0
+    y: 15.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.8
+    y: 0.8
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 400.0
+    y: 40.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.95
+    y: 0.25
+    z: 0.25
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "ELIMINATED"
+  font: "hud_font"
+  id: "respawn_title"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "respawn_overlay"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: -20.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 400.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.85
+    y: 0.85
+    z: 0.85
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Respawning in 3..."
+  font: "hud_font"
+  id: "respawn_timer"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "respawn_overlay"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 684.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.72
+    y: 0.72
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 340.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 0.92
+    z: 0.4
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "K 0  |  D 0"
+  font: "hud_font"
+  id: "score_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 656.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.52
+    y: 0.52
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 380.0
+    y: 22.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.75
+    y: 0.9
+    z: 1.0
+    w: 0.9
+  }
+  type: TYPE_TEXT
+  text: "OFFLINE"
+  font: "hud_font"
+  id: "room_info_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1040.0
+    y: 245.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 86.0
+    y: 38.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.16
+    y: 0.24
+    z: 0.34
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "ctrl_btn_reload"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 120.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "RELOAD"
+  font: "hud_font"
+  id: "ctrl_txt_reload"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "ctrl_btn_reload"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 1180.0
+    y: 245.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 86.0
+    y: 38.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.16
+    y: 0.24
+    z: 0.34
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "ctrl_btn_swap"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 120.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SWAP"
+  font: "hud_font"
+  id: "ctrl_txt_swap"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "ctrl_btn_swap"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 855.0
+    y: 80.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 78.0
+    y: 38.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.14
+    y: 0.34
+    z: 0.22
+    w: 0.85
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "ctrl_btn_pickup"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 120.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "PICK"
+  font: "hud_font"
+  id: "ctrl_txt_pickup"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "ctrl_btn_pickup"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 475.0
+    y: 676.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 86.0
+    y: 38.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.28
+    y: 0.18
+    z: 0.22
+    w: 0.88
+  }
+  type: TYPE_BOX
+  texture: "ui/button_bg"
+  id: "ctrl_btn_menu"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  size_mode: SIZE_MODE_MANUAL
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 120.0
+    y: 36.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "MENU"
+  font: "hud_font"
+  id: "ctrl_txt_menu"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  parent: "ctrl_btn_menu"
+  inherit_alpha: true
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT
+max_nodes: 512

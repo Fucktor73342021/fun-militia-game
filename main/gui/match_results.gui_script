@@ -1,0 +1,79 @@
+-- ============================================================================
+-- FUN MILITIA — Match Results GUI Script
+-- Displays end-of-match scoreboard with rankings
+-- ============================================================================
+
+local MAX_RANKS = 6
+
+local function set_results_visible(self, visible)
+    self.visible = visible
+    pcall(gui.set_enabled, gui.get_node("results_backdrop"), visible)
+    pcall(gui.set_enabled, gui.get_node("results_title"), visible)
+    pcall(gui.set_enabled, gui.get_node("winner_text"), visible)
+    pcall(gui.set_enabled, gui.get_node("col_headers"), visible)
+    pcall(gui.set_enabled, gui.get_node("continue_text"), visible)
+    for i = 1, MAX_RANKS do
+        pcall(gui.set_enabled, self.rank_nodes[i], visible)
+    end
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.rank_nodes = {}
+    for i = 1, MAX_RANKS do
+        self.rank_nodes[i] = gui.get_node("rank_" .. i)
+    end
+    self.visible = false
+
+    -- Ensure all nodes are completely hidden on launch
+    set_results_visible(self, false)
+
+    -- Blink the continue text
+    local node = gui.get_node("continue_text")
+    gui.animate(node, gui.PROP_COLOR, vmath.vector4(0.9, 0.9, 0.9, 0.2), gui.EASING_INSINE, 0.8, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+end
+
+function final(self)
+    msg.post(".", "release_input_focus")
+end
+
+function on_input(self, action_id, action)
+    if not self.visible then return false end
+    if (action_id == hash("touch") or action_id == hash("fire")) and action.released then
+        set_results_visible(self, false)
+        msg.post("/game_controller#script", "return_to_menu")
+        return true
+    end
+    return false
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("show_results") then
+        set_results_visible(self, true)
+        local rankings = message.rankings or {}
+        local winner = message.winner or ""
+
+        gui.set_text(gui.get_node("winner_text"), "Winner: " .. winner)
+
+        -- Populate rankings
+        for i = 1, MAX_RANKS do
+            local node = self.rank_nodes[i]
+            if rankings[i] then
+                local r = rankings[i]
+                local name = r.name or "Unknown"
+                local kills = r.kills or 0
+                local deaths = r.deaths or 0
+                local score = kills - deaths
+                local line = string.format("#%d     %-16s  %3d     %3d      %3d",
+                    i, name, kills, deaths, score)
+                gui.set_text(node, line)
+                gui.set_enabled(node, true)
+            else
+                gui.set_text(node, "")
+                gui.set_enabled(node, false)
+            end
+        end
+    elseif message_id == hash("hide_results") then
+        set_results_visible(self, false)
+    end
+end

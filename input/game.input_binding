@@ -1,0 +1,92 @@
+key_trigger {
+  input: KEY_LEFT
+  action: "move_left"
+}
+key_trigger {
+  input: KEY_A
+  action: "move_left"
+}
+key_trigger {
+  input: KEY_RIGHT
+  action: "move_right"
+}
+key_trigger {
+  input: KEY_D
+  action: "move_right"
+}
+key_trigger {
+  input: KEY_UP
+  action: "move_up"
+}
+key_trigger {
+  input: KEY_W
+  action: "move_up"
+}
+key_trigger {
+  input: KEY_DOWN
+  action: "move_down"
+}
+key_trigger {
+  input: KEY_S
+  action: "move_down"
+}
+key_trigger {
+  input: KEY_SPACE
+  action: "jetpack"
+}
+key_trigger {
+  input: KEY_R
+  action: "reload"
+}
+key_trigger {
+  input: KEY_Q
+  action: "swap_weapon"
+}
+key_trigger {
+  input: KEY_G
+  action: "grenade"
+}
+key_trigger {
+  input: KEY_E
+  action: "melee"
+}
+key_trigger {
+  input: KEY_TAB
+  action: "scoreboard"
+}
+key_trigger {
+  input: KEY_ESC
+  action: "pause"
+}
+key_trigger {
+  input: KEY_F
+  action: "pickup"
+}
+key_trigger {
+  input: KEY_C
+  action: "crouch"
+}
+key_trigger {
+  input: KEY_1
+  action: "cycle_grenade"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_LEFT
+  action: "fire"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_RIGHT
+  action: "aim"
+}
+mouse_trigger {
+  input: MOUSE_WHEEL_UP
+  action: "zoom_in"
+}
+mouse_trigger {
+  input: MOUSE_WHEEL_DOWN
+  action: "zoom_out"
+}
+touch_trigger {
+  input: TOUCH_MULTI
+  action: "touch"
+}

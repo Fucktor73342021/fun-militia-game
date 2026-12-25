@@ -1,0 +1,430 @@
+script: "/main/gui/match_results.gui_script"
+fonts {
+  name: "game_font"
+  font: "/assets/fonts/game_font.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/images/ui.atlas"
+}
+background_color {
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  w: 0.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 1280.0
+    y: 720.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.05
+    y: 0.08
+    z: 0.06
+    w: 0.88
+  }
+  type: TYPE_BOX
+  id: "results_backdrop"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_STRETCH
+  inherit_alpha: true
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 620.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 60.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.95
+    y: 0.77
+    z: 0.06
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "MATCH COMPLETE"
+  font: "game_font"
+  id: "results_title"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 560.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.65
+    y: 0.65
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 600.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.22
+    y: 0.85
+    z: 0.5
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Winner: -"
+  font: "game_font"
+  id: "winner_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 500.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.95
+    y: 0.77
+    z: 0.06
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "RANK    NAME              KILLS    DEATHS    SCORE"
+  font: "game_font"
+  id: "col_headers"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 450.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_1"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 410.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_2"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 370.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_3"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 330.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_4"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 290.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_5"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 250.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 800.0
+    y: 28.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: ""
+  font: "game_font"
+  id: "rank_6"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 160.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.7
+    y: 0.7
+    z: 0.7
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "TAP ANYWHERE TO CONTINUE"
+  font: "game_font"
+  id: "continue_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+  visible: false
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT
+max_nodes: 512

@@ -1,0 +1,225 @@
+-- ============================================================================
+-- FUN MILITIA — HUD GUI Script
+-- Updates health, armor, fuel, weapon icon/ammo, score, timer, room info,
+-- animated twin-stick touch controls, kill feed, and respawn countdown.
+-- ============================================================================
+
+local MAX_HEALTH = 300
+local MAX_FUEL = 100
+local KILL_FEED_MAX = 4
+local KILL_FEED_DURATION = 5.0
+
+local WEAPON_SPRITE_MAP = {
+    deagle = "pistol", revolver = "pistol", hunting_pistol = "pistol",
+    tec9 = "smg", uzi = "smg", mp5 = "smg",
+    m4 = "rifle", ak47 = "rifle", tar21 = "rifle",
+    shotgun = "shotgun", sawed_off = "shotgun", spas12 = "shotgun",
+    sniper = "sniper", m93ba = "sniper",
+    rocket = "rocket",
+    sawgun = "sawgun",
+    flamethrower = "flamethrower",
+}
+
+local ALL_HUD_NODES = {
+    "hud_stat_panel", "health_bar_bg", "fuel_bar_bg", "timer_text",
+    "score_text", "room_info_text",
+    "hud_weapon_panel", "hud_weapon_icon", "weapon_info", "grenade_info",
+    "kill_feed_1", "kill_feed_2", "kill_feed_3", "kill_feed_4",
+    "ctrl_joystick_base", "ctrl_joystick_thumb", "ctrl_btn_zoom",
+    "ctrl_btn_grenade", "ctrl_fire_base", "ctrl_fire_thumb", "ctrl_btn_punch",
+    "ctrl_btn_reload", "ctrl_btn_swap", "ctrl_btn_pickup", "ctrl_btn_menu"
+}
+
+local function set_all_visible(self, visible)
+    for _, nid in ipairs(ALL_HUD_NODES) do
+        local ok, n = pcall(gui.get_node, nid)
+        if ok and n then
+            gui.set_enabled(n, visible)
+        end
+    end
+    pcall(gui.set_enabled, self.nodes.respawn_overlay, false)
+    self.visible = visible
+end
+
+local function refresh_kill_feed(self)
+    for i = 1, KILL_FEED_MAX do
+        local node = self.kill_feed_nodes[i]
+        if node then
+            if self.kill_feed[i] then
+                gui.set_text(node, self.kill_feed[i])
+                local c = gui.get_color(node)
+                c.w = 1.0
+                gui.set_color(node, c)
+                gui.set_enabled(node, true)
+            else
+                gui.set_text(node, "")
+            end
+        end
+    end
+end
+
+function init(self)
+    self.kill_feed = {}
+    self.kill_feed_timers = {}
+    self.visible = false
+    self.last_weapon_sprite = ""
+
+    self.nodes = {
+        health_fill = gui.get_node("health_bar_fill"),
+        fuel_fill = gui.get_node("fuel_bar_fill"),
+        weapon_info = gui.get_node("weapon_info"),
+        weapon_icon = gui.get_node("hud_weapon_icon"),
+        timer_text = gui.get_node("timer_text"),
+        score_text = gui.get_node("score_text"),
+        room_info_text = gui.get_node("room_info_text"),
+        respawn_overlay = gui.get_node("respawn_overlay"),
+        respawn_timer = gui.get_node("respawn_timer"),
+        grenade_info = gui.get_node("grenade_info"),
+        joy_thumb = gui.get_node("ctrl_joystick_thumb"),
+        fire_thumb = gui.get_node("ctrl_fire_thumb"),
+    }
+
+    self.kill_feed_nodes = {}
+    for i = 1, KILL_FEED_MAX do
+        self.kill_feed_nodes[i] = gui.get_node("kill_feed_" .. i)
+    end
+
+    set_all_visible(self, false)
+end
+
+function update(self, dt)
+    if not self.visible then return end
+
+    for i = #self.kill_feed_timers, 1, -1 do
+        self.kill_feed_timers[i] = self.kill_feed_timers[i] - dt
+        if self.kill_feed_timers[i] <= 0 then
+            table.remove(self.kill_feed, i)
+            table.remove(self.kill_feed_timers, i)
+            refresh_kill_feed(self)
+        elseif self.kill_feed_timers[i] < 1.0 then
+            local node = self.kill_feed_nodes[i]
+            if node then
+                local color = gui.get_color(node)
+                color.w = math.max(0, self.kill_feed_timers[i])
+                gui.set_color(node, color)
+            end
+        end
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("show_hud") then
+        self.kill_feed = {}
+        self.kill_feed_timers = {}
+        refresh_kill_feed(self)
+        set_all_visible(self, true)
+
+    elseif message_id == hash("hide_hud") then
+        set_all_visible(self, false)
+
+    elseif message_id == hash("update_health") then
+        if not self.visible then return end
+        local hp = message.hp or 0
+        local ratio = math.max(0, math.min(1.0, hp / MAX_HEALTH))
+
+        local scale = gui.get_scale(self.nodes.health_fill)
+        scale.x = ratio
+        gui.set_scale(self.nodes.health_fill, scale)
+
+        if ratio < 0.25 then
+            gui.set_color(self.nodes.health_fill, vmath.vector4(1.0, 0.15, 0.15, 1.0))
+        elseif ratio < 0.55 then
+            gui.set_color(self.nodes.health_fill, vmath.vector4(0.95, 0.68, 0.15, 1.0))
+        else
+            gui.set_color(self.nodes.health_fill, vmath.vector4(0.85, 0.15, 0.52, 1.0))
+        end
+
+    elseif message_id == hash("update_fuel") then
+        if not self.visible then return end
+        local fuel = message.fuel or 0
+        local ratio = math.max(0, math.min(1.0, fuel / MAX_FUEL))
+        local scale = gui.get_scale(self.nodes.fuel_fill)
+        scale.x = ratio
+        gui.set_scale(self.nodes.fuel_fill, scale)
+
+    elseif message_id == hash("update_weapon") then
+        if not self.visible then return end
+        local clip = message.clip or 0
+        local reserve = message.reserve or 0
+        local reloading = message.reloading and " [RLD]" or ""
+        gui.set_text(self.nodes.weapon_info,
+            string.format("%03d | %03d%s", clip, reserve, reloading))
+        if message.id and self.nodes.weapon_icon then
+            local sprite_id = WEAPON_SPRITE_MAP[message.id] or "rifle"
+            if sprite_id ~= self.last_weapon_sprite then
+                self.last_weapon_sprite = sprite_id
+                pcall(gui.play_flipbook, self.nodes.weapon_icon, sprite_id)
+            end
+        end
+
+    elseif message_id == hash("update_grenades") then
+        if not self.visible then return end
+        local gtype = message.type or "frag"
+        local count = message.count or 0
+        gui.set_text(self.nodes.grenade_info,
+            string.format("%s %d", string.upper(gtype), count))
+
+    elseif message_id == hash("update_score") then
+        if not self.visible or not self.nodes.score_text then return end
+        local k = message.kills or 0
+        local d = message.deaths or 0
+        if message.mode == "tdm" and message.team_scores then
+            gui.set_text(self.nodes.score_text, string.format("ALPHA %d - %d BRAVO  (K:%d)",
+                message.team_scores.alpha or 0, message.team_scores.bravo or 0, k))
+        else
+            gui.set_text(self.nodes.score_text, string.format("KILLS %d  |  DEATHS %d", k, d))
+        end
+
+    elseif message_id == hash("update_room_info") then
+        if not self.visible or not self.nodes.room_info_text then return end
+        gui.set_text(self.nodes.room_info_text, message.text or "")
+
+    elseif message_id == hash("update_joysticks") then
+        if not self.visible then return end
+        if self.nodes.joy_thumb and message.move_thumb_x and message.move_thumb_y then
+            gui.set_position(self.nodes.joy_thumb, vmath.vector3(message.move_thumb_x, message.move_thumb_y, 0))
+        end
+        if self.nodes.fire_thumb and message.fire_thumb_x and message.fire_thumb_y then
+            gui.set_position(self.nodes.fire_thumb, vmath.vector3(message.fire_thumb_x, message.fire_thumb_y, 0))
+        end
+
+    elseif message_id == hash("update_timer") then
+        if not self.visible then return end
+        local t = math.max(0, message.time or 0)
+        local minutes = math.floor(t / 60)
+        local seconds = math.floor(t % 60)
+        gui.set_text(self.nodes.timer_text,
+            string.format("%02d:%02d", minutes, seconds))
+
+    elseif message_id == hash("kill_feed") then
+        if not self.visible then return end
+        local entry = ""
+        if message.weapon == "JOIN" or not message.victim then
+            entry = string.format("%s JOINED", message.killer or "Player")
+        else
+            entry = string.format("%s [%s] %s",
+                message.killer or "?", message.weapon or "M4", message.victim or "?")
+        end
+        table.insert(self.kill_feed, 1, entry)
+        table.insert(self.kill_feed_timers, 1, KILL_FEED_DURATION)
+        while #self.kill_feed > KILL_FEED_MAX do
+            table.remove(self.kill_feed)
+            table.remove(self.kill_feed_timers)
+        end
+        refresh_kill_feed(self)
+
+    elseif message_id == hash("show_respawn") then
+        gui.set_enabled(self.nodes.respawn_overlay, true)
+        local t = message.time or 3
+        gui.set_text(self.nodes.respawn_timer,
+            string.format("Respawning in %d...", math.ceil(t)))
+
+    elseif message_id == hash("hide_respawn") then
+        gui.set_enabled(self.nodes.respawn_overlay, false)
+    end
+end

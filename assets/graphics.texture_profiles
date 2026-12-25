@@ -1,0 +1,54 @@
+path_settings {
+  path: "**"
+  profile: "Default"
+}
+path_settings {
+  path: "/assets/images/backgrounds/**"
+  profile: "Background"
+}
+path_settings {
+  path: "/assets/images/ui/**"
+  profile: "UI"
+}
+profiles {
+  name: "Default"
+  platforms {
+    os: OS_ID_GENERIC
+    formats {
+      format: TEXTURE_FORMAT_RGBA
+      compression_level: NORMAL
+      compression_type: COMPRESSION_TYPE_BASIS_UASTC
+    }
+    mipmaps: false
+    max_texture_size: 2048
+    premultiply_alpha: true
+  }
+}
+profiles {
+  name: "Background"
+  platforms {
+    os: OS_ID_GENERIC
+    formats {
+      format: TEXTURE_FORMAT_RGB
+      compression_level: FAST
+      compression_type: COMPRESSION_TYPE_BASIS_ETC1S
+    }
+    mipmaps: false
+    max_texture_size: 4096
+    premultiply_alpha: false
+  }
+}
+profiles {
+  name: "UI"
+  platforms {
+    os: OS_ID_GENERIC
+    formats {
+      format: TEXTURE_FORMAT_RGBA
+      compression_level: NORMAL
+      compression_type: COMPRESSION_TYPE_BASIS_UASTC
+    }
+    mipmaps: false
+    max_texture_size: 2048
+    premultiply_alpha: true
+  }
+}

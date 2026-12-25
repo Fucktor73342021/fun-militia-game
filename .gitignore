@@ -1,0 +1,22 @@
+# Defold build & cache artifacts
+.internal/
+build/
+bundle/
+
+# Android signing secrets
+*.keystore
+*.jks
+keystore_pass.txt
+
+# Environment secrets & binaries
+.env
+server/.env
+server/funmilitia-server
+*.exe
+*.apk
+*.aab
+
+# Web & IDE metadata
+web/.vercel/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,581 @@
+script: "/main/gui/loadout.gui_script"
+fonts {
+  name: "game_font"
+  font: "/assets/fonts/game_font.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/images/ui.atlas"
+}
+background_color {
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  w: 0.85
+}
+nodes {
+  position {
+    x: 640.0
+    y: 660.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 400.0
+    y: 50.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.18
+    y: 0.8
+    z: 0.44
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "LOADOUT"
+  font: "game_font"
+  id: "loadout_title"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 1.0
+  shadow_alpha: 0.5
+  text_leading: 1.0
+}
+nodes {
+  position {
+    x: 340.0
+    y: 550.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_infantry"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "INFANTRY\nM4 + Uzi"
+  font: "game_font"
+  id: "btn_infantry_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_infantry"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 640.0
+    y: 550.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_cqb"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "CQB\nShotgun + Uzi"
+  font: "game_font"
+  id: "btn_cqb_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_cqb"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 940.0
+    y: 550.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_sniper"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SNIPER\nAWP + Magnum"
+  font: "game_font"
+  id: "btn_sniper_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_sniper"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 340.0
+    y: 460.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_heavy"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "HEAVY\nRocket + MP5"
+  font: "game_font"
+  id: "btn_heavy_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_heavy"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 640.0
+    y: 460.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_saw"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SAW\nSaw Gun + Magnum"
+  font: "game_font"
+  id: "btn_saw_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_saw"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 940.0
+    y: 460.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.17
+    y: 0.24
+    z: 0.31
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_pyro"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  size {
+    x: 240.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "PYRO\nFlamethrower + AK-47"
+  font: "game_font"
+  id: "btn_pyro_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: true
+  parent: "btn_pyro"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+  scale {
+    x: 0.55
+    y: 0.55
+    z: 1.0
+    w: 1.0
+  }
+}
+nodes {
+  position {
+    x: 640.0
+    y: 300.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.6
+    y: 0.6
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 500.0
+    y: 30.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.95
+    y: 0.77
+    z: 0.06
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "SELECTED: INFANTRY"
+  font: "game_font"
+  id: "selected_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 120.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 0.75
+    y: 0.22
+    z: 0.17
+    w: 1.0
+  }
+  type: TYPE_BOX
+  id: "btn_back"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  inherit_alpha: true
+  texture: "ui/button_bg"
+}
+nodes {
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale {
+    x: 0.85
+    y: 0.85
+    z: 1.0
+    w: 1.0
+  }
+  size {
+    x: 200.0
+    y: 48.0
+    z: 0.0
+    w: 1.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+    w: 1.0
+  }
+  type: TYPE_TEXT
+  text: "BACK"
+  font: "game_font"
+  id: "btn_back_text"
+  pivot: PIVOT_CENTER
+  adjust_mode: ADJUST_MODE_FIT
+  line_break: false
+  parent: "btn_back"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+  text_leading: 1.0
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

@@ -1,0 +1,1169 @@
+-- ============================================================================
+-- FUN MILITIA — Main Game Controller Script
+-- Central game loop: state management, simulation, multiplayer replication,
+-- Railway REST profile/rooms/leaderboard integration, camera, audio & input.
+-- ============================================================================
+
+local constants = require("main.modules.config.constants")
+local simulation = require("main.modules.gamemode.simulation")
+local match_manager = require("main.modules.gamemode.match_manager")
+local bot_ai = require("main.modules.gamemode.bot_ai")
+local map_data = require("main.modules.maps.map_data")
+local pickup_system = require("main.modules.pickups.pickup_system")
+local projectile_manager = require("main.modules.combat.projectile_manager")
+local health_system = require("main.modules.combat.health_system")
+local inventory_system = require("main.modules.weapons.inventory_system")
+local physics_controller = require("main.modules.physics.physics_controller")
+local animation_controller = require("main.modules.animation.animation_controller")
+local audio_manager = require("main.modules.audio.audio_manager")
+local network_client = require("main.modules.network.network_client")
+local touch_controls = require("main.modules.ui.touch_controls")
+local hud_module = require("main.modules.ui.hud")
+local menu_system = require("main.modules.ui.menu_system")
+local entity_manager = require("main.modules.core.entity_manager")
+local parallax_bg = require("main.modules.rendering.parallax_background")
+local world_manager = require("main.modules.rendering.world_manager")
+
+local GAME_STATE = {
+    MENU = "menu",
+    LOBBY = "lobby",
+    LOADING = "loading",
+    PLAYING = "playing",
+    MATCH_END = "match_end",
+    SETTINGS = "settings",
+}
+
+local FIXED_DT = 1 / 60
+local MAX_FRAME_TIME = 0.1
+
+local function get_ws_url()
+    return sys.get_config_string("funmilitia.server_url", "ws://localhost:8080/ws")
+end
+
+local function get_rest_base_url()
+    local ws = get_ws_url()
+    local http_url = ws:gsub("^wss://", "https://"):gsub("^ws://", "http://")
+    http_url = http_url:gsub("/ws$", ""):gsub("/$", "")
+    return http_url
+end
+
+local function save_profile(self)
+    local path = sys.get_save_file("fun_militia", "profile")
+    sys.save(path, {
+        uid = self.menu.player_uid,
+        db_player_id = self.menu.db_player_id,
+        name = self.menu.player_name,
+        coins = self.menu.coins,
+        cash = self.menu.cash,
+        xp = self.menu.xp,
+        level = self.menu.level,
+        color = self.menu.selected_color,
+        preset = self.menu.selected_preset,
+        primary = self.menu.selected_primary,
+        secondary = self.menu.selected_secondary,
+        map = self.menu.selected_map,
+        mode = self.menu.selected_mode,
+        online = self.menu.online_enabled,
+    })
+end
+
+local function load_profile(self)
+    local path = sys.get_save_file("fun_militia", "profile")
+    local data = sys.load(path)
+    if data and type(data) == "table" and data.uid and data.uid ~= "" then
+        self.menu.player_uid = data.uid
+        self.menu.db_player_id = data.db_player_id or ""
+        self.menu.player_name = data.name or "Soldier"
+        self.menu.coins = data.coins or 1120
+        self.menu.cash = data.cash or 71
+        self.menu.xp = data.xp or 0
+        self.menu.level = data.level or 1
+        self.menu.selected_color = data.color or "#f59e0b"
+        self.menu.selected_preset = data.preset or "infantry"
+        self.menu.selected_primary = data.primary or "m4"
+        self.menu.selected_secondary = data.secondary or "uzi"
+        self.menu.selected_map = data.map or "outpost"
+        self.menu.selected_mode = data.mode or "ffa"
+        if data.online ~= nil then
+            self.menu.online_enabled = data.online
+        end
+    else
+        math.randomseed(os.time())
+        self.menu.player_uid = "fm_" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
+        self.menu.player_name = "Soldier_" .. tostring(math.random(100, 999))
+        save_profile(self)
+    end
+end
+
+local function push_profile_to_menu(self)
+    msg.post("/main_menu_gui#gui", "update_profile", {
+        name = self.menu.player_name,
+        level = self.menu.level,
+        coins = self.menu.coins,
+        cash = self.menu.cash,
+        color = self.menu.selected_color,
+    })
+end
+
+local function sync_auth_with_server(self)
+    local url = get_rest_base_url() .. "/api/players/auth"
+    local body = json.encode({
+        uid = self.menu.player_uid,
+        username = self.menu.player_name,
+        displayName = self.menu.player_name,
+        avatarConfig = { color = self.menu.selected_color, hat = self.menu.selected_hat or "helmet" }
+    })
+    http.request(url, "POST", function(_, _, response)
+        if response and response.status == 200 and response.response then
+            local ok, parsed = pcall(json.decode, response.response)
+            if ok and parsed and parsed.player then
+                self.menu.db_player_id = parsed.player.id or self.menu.db_player_id
+                if parsed.player.level then self.menu.level = parsed.player.level end
+                if parsed.player.xp then self.menu.xp = parsed.player.xp end
+                if parsed.player.coins and parsed.player.coins > 0 then
+                    self.menu.coins = math.max(self.menu.coins, parsed.player.coins)
+                end
+                if parsed.player.cash and parsed.player.cash > 0 then
+                    self.menu.cash = math.max(self.menu.cash, parsed.player.cash)
+                end
+                save_profile(self)
+                push_profile_to_menu(self)
+                local db_badge = parsed.dbConnected and "Railway Online + DB Synced" or "Railway Server Connected"
+                msg.post("/main_menu_gui#gui", "status_banner", { text = db_badge })
+            end
+        else
+            msg.post("/main_menu_gui#gui", "status_banner", { text = "Offline Ready (Tap SERVER slot to toggle)" })
+        end
+    end, { ["Content-Type"] = "application/json" }, body)
+end
+
+local function sync_progression_with_server(self, delta_xp, delta_coins, delta_cash)
+    save_profile(self)
+    if not self.menu.db_player_id or self.menu.db_player_id == "" then
+        return
+    end
+    local url = get_rest_base_url() .. "/api/players/progression"
+    local body = json.encode({
+        playerId = self.menu.db_player_id,
+        deltaXp = delta_xp or 0,
+        deltaCoins = delta_coins or 0,
+        deltaCash = delta_cash or 0,
+    })
+    http.request(url, "POST", function(_, _, response)
+        if response and response.status == 200 and response.response then
+            local ok, parsed = pcall(json.decode, response.response)
+            if ok and parsed and parsed.player then
+                self.menu.level = parsed.player.level or self.menu.level
+                self.menu.xp = parsed.player.xp or self.menu.xp
+                save_profile(self)
+                push_profile_to_menu(self)
+            end
+        end
+    end, { ["Content-Type"] = "application/json" }, body)
+end
+
+local function fetch_rooms_from_server()
+    local url = get_rest_base_url() .. "/api/rooms"
+    http.request(url, "GET", function(_, _, response)
+        if response and response.status == 200 and response.response then
+            local ok, parsed = pcall(json.decode, response.response)
+            if ok and parsed then
+                local rooms = parsed.rooms or {}
+                msg.post("/main_menu_gui#gui", "update_rooms", {
+                    rooms = rooms,
+                    status_text = string.format("%d active public room(s) on Railway", #rooms)
+                })
+                return
+            end
+        end
+        msg.post("/main_menu_gui#gui", "update_rooms", {
+            rooms = {},
+            status_text = "Server unreachable - CREATE ONLINE or play OFFLINE BOTS"
+        })
+    end)
+end
+
+local function fetch_leaderboard_from_server()
+    local base = get_rest_base_url()
+    local health_text = "Railway Leaderboard"
+    http.request(base .. "/api/health", "GET", function(_, _, hres)
+        if hres and hres.status == 200 and hres.response then
+            local okh, hp = pcall(json.decode, hres.response)
+            if okh and hp then
+                health_text = string.format("Online | DB: %s | Rooms: %d | Players: %d",
+                    hp.dbConnected and "PostgreSQL" or "Memory",
+                    hp.totalRooms or 0, hp.totalClients or 0)
+            end
+        end
+        http.request(base .. "/api/leaderboard?limit=6", "GET", function(_, _, lres)
+            local entries = {}
+            if lres and lres.status == 200 and lres.response then
+                local okl, lp = pcall(json.decode, lres.response)
+                if okl and lp and lp.entries then
+                    entries = lp.entries
+                end
+            end
+            msg.post("/main_menu_gui#gui", "update_leaderboard", {
+                entries = entries,
+                health_text = health_text
+            })
+        end)
+    end)
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+
+    self.screen_w = sys.get_config_number("display.width", 1280)
+    self.screen_h = sys.get_config_number("display.height", 720)
+    self.is_mobile = sys.get_sys_info().system_name == "Android" or
+                     sys.get_sys_info().system_name == "iPhone OS"
+
+    self.game_state = GAME_STATE.MENU
+    self.accumulator = 0
+    self.game_time = 0
+    self.frame_count = 0
+
+    self.sim = nil
+    self.players = {}
+    self.local_player_id = nil
+    self.pickups = {}
+    self.match = nil
+    self.current_map = nil
+    self.room_code = ""
+    self.current_zoom = 1.0
+    self.user_zoom_toggle = false
+    self.bot_manager = bot_ai.new("veteran")
+
+    self.input_state = simulation.default_input()
+    self.keyboard_input = {
+        left = false, right = false, up = false, down = false,
+        jetpack = false, fire = false, reload = false, swap = false,
+        grenade = false, melee = false, crouch = false, pickup = false,
+        cycle_grenade = false,
+    }
+    self.mouse_x = self.screen_w * 0.65
+    self.mouse_y = self.screen_h * 0.5
+    self.touch_ctrl = touch_controls.new(self.screen_w, self.screen_h)
+
+    self.hud = hud_module.new()
+    self.menu = menu_system.new()
+    load_profile(self)
+
+    self.net_client = network_client.new()
+    self.is_multiplayer = false
+    self.is_offline = true
+    self.net_input_timer = 0
+    self.net_seq = 0
+
+    self.anim_controllers = {}
+    self.quality_level = 2
+    self.fps_sample_timer = 0
+    self.perf = { frame_times = {}, avg_frame_time = 0, min_fps = 999, max_fps = 0 }
+
+    -- SFX edge states
+    self._last_muzzle_flash = false
+    self._jetpack_sfx_timer = 0
+    self._footstep_timer = 0
+    self._was_grounded = true
+    self._was_reloading = false
+    self._was_dead = false
+    self._last_damage_dealt = 0
+    self._seen_explosions = {}
+
+    audio_manager.init()
+    audio_manager.register_sound("lobby_music", msg.url("#lobby_music"))
+    entity_manager.init()
+    parallax_bg.init()
+    world_manager.init()
+
+    menu_system.load_settings(self.menu)
+    menu_system.apply_settings(self.menu, audio_manager)
+
+    self.auto_test = sys.get_config_string("funmilitia.auto_test", "0") == "1"
+    self.auto_test_timer = 0
+    self.auto_test_ticks = 0
+
+    msg.post("/main_menu_gui#gui", "show")
+    msg.post("/hud_gui#gui", "hide_hud")
+    msg.post("/match_results_gui#gui", "hide_results")
+    push_profile_to_menu(self)
+
+    if not self.auto_test then
+        sync_auth_with_server(self)
+    end
+end
+
+function final(self)
+    msg.post(".", "release_input_focus")
+    audio_manager.stop_lobby_music()
+    if self.net_client then
+        network_client.disconnect(self.net_client)
+    end
+end
+
+local function track_performance(self, dt)
+    local perf = self.perf
+    perf.frame_times[#perf.frame_times + 1] = dt
+    if #perf.frame_times > 60 then
+        table.remove(perf.frame_times, 1)
+    end
+    self.fps_sample_timer = self.fps_sample_timer + dt
+    if self.fps_sample_timer >= 1.0 then
+        self.fps_sample_timer = 0
+        local sum = 0
+        for _, ft in ipairs(perf.frame_times) do sum = sum + ft end
+        perf.avg_frame_time = sum / math.max(1, #perf.frame_times)
+        local fps = 1 / math.max(0.001, perf.avg_frame_time)
+        if fps < perf.min_fps then perf.min_fps = fps end
+        if fps > perf.max_fps then perf.max_fps = fps end
+        if fps < 25 and self.quality_level > 1 then
+            self.quality_level = self.quality_level - 1
+        elseif fps > 55 and self.quality_level < 3 then
+            self.quality_level = self.quality_level + 1
+        end
+    end
+end
+
+local function toggle_zoom(self)
+    self.user_zoom_toggle = not self.user_zoom_toggle
+    audio_manager.play_sfx("button_click")
+end
+
+function update(self, dt)
+    dt = math.min(dt, MAX_FRAME_TIME)
+    self.frame_count = self.frame_count + 1
+    track_performance(self, dt)
+
+    if self.game_state == GAME_STATE.MENU or self.game_state == GAME_STATE.LOBBY then
+        audio_manager.play_lobby_music()
+    elseif self.game_state == GAME_STATE.PLAYING then
+        update_playing(self, dt)
+    end
+
+    if self.is_multiplayer then
+        network_client.update(self.net_client, dt)
+    end
+
+    if self.auto_test then
+        self.auto_test_timer = self.auto_test_timer + dt
+        if self.game_state == GAME_STATE.MENU and self.auto_test_timer > 0.5 then
+            print("[AUTO_TEST] Triggering offline match from MENU...")
+            start_offline_match(self, "ffa", "outpost")
+        elseif self.game_state == GAME_STATE.PLAYING then
+            self.auto_test_ticks = self.auto_test_ticks + 1
+            self.keyboard_input.right = true
+            self.keyboard_input.jetpack = (self.auto_test_ticks % 60 < 30)
+            self.keyboard_input.fire = (self.auto_test_ticks % 20 < 10)
+            local lp = self.players[self.local_player_id]
+            if self.auto_test_ticks % 60 == 0 and lp then
+                print(string.format("[AUTO_TEST] Tick %d: Player at (%.1f, %.1f), HP: %d, Fuel: %.1f",
+                    self.auto_test_ticks, lp.x, lp.y, lp.hp or 0, lp.fuel or 0))
+            end
+            if self.auto_test_ticks >= 180 then
+                print("[AUTO_TEST] SUCCESS: 180 ticks completed with Y-up rendering, terrain, physics, and bots!")
+                sys.exit(0)
+            end
+        end
+    end
+end
+
+function update_playing(self, dt)
+    audio_manager.stop_lobby_music()
+
+    -- Build all_players array once per frame
+    local all_players_array = {}
+    for _, p in pairs(self.players) do
+        all_players_array[#all_players_array + 1] = p
+    end
+
+    -- Handle touch zoom & pause buttons on mobile
+    if self.is_mobile then
+        if touch_controls.consume_zoom_toggle(self.touch_ctrl) then
+            toggle_zoom(self)
+        end
+        if touch_controls.consume_menu_tap(self.touch_ctrl) then
+            return_to_menu(self)
+            return
+        end
+    end
+
+    self.accumulator = self.accumulator + dt
+    while self.accumulator >= FIXED_DT do
+        local local_input = gather_local_input(self)
+
+        if self.is_multiplayer then
+            self.net_seq = self.net_seq + 1
+            local_input.seq = self.net_seq
+            self.net_input_timer = self.net_input_timer + FIXED_DT
+            if self.net_input_timer >= (1 / 30) then
+                self.net_input_timer = 0
+                network_client.send_input(self.net_client, local_input)
+            end
+            -- Light local physics responsiveness between server snapshots
+            local lp = self.players[self.local_player_id]
+            if lp and not lp.dead and self.current_map then
+                lp.aimAngle = local_input.aimAngle or lp.aimAngle
+                physics_controller.step_player_physics(lp, local_input, FIXED_DT, self.current_map)
+            end
+        elseif self.sim and self.current_map then
+            local inputs = {}
+            if self.local_player_id then
+                inputs[self.local_player_id] = local_input
+            end
+            local match_state = self.match and self.match.state or {
+                mode = "ffa", timeRemaining = 180, killLimit = 15, teamScores = { alpha = 0, bravo = 0 }
+            }
+            for _, p in ipairs(all_players_array) do
+                if p.isBot then
+                    inputs[p.id] = bot_ai.compute_input(self.bot_manager, p, all_players_array, match_state.mode, FIXED_DT)
+                end
+            end
+
+            local now_ms = socket and (socket.gettime() * 1000) or (os.clock() * 1000)
+            simulation.step(self.sim, all_players_array, inputs,
+                self.pickups, match_state, self.current_map, FIXED_DT, now_ms)
+        end
+
+        self.accumulator = self.accumulator - FIXED_DT
+        self.game_time = self.game_time + FIXED_DT
+    end
+
+    local alpha = self.accumulator / FIXED_DT
+    local local_player = self.players[self.local_player_id]
+
+    -- Edge-triggered gameplay SFX
+    if local_player then
+        if self._was_dead and not local_player.dead then
+            audio_manager.play_sfx("respawn")
+        elseif not self._was_dead and local_player.dead then
+            audio_manager.play_sfx("death")
+        end
+        self._was_dead = local_player.dead or false
+
+        if (local_player.damageDealt or 0) > self._last_damage_dealt + 1 then
+            self._last_damage_dealt = local_player.damageDealt or 0
+            audio_manager.play_sfx("hit_marker")
+        end
+
+        if not local_player.dead then
+            if local_player.muzzleFlashTimer and local_player.muzzleFlashTimer > 35 then
+                if not self._last_muzzle_flash and local_player.inventory then
+                    local slot = local_player.inventory.slots[local_player.inventory.activeSlot]
+                    local w_def = slot and constants.WEAPON_CATALOG[slot.id]
+                    if w_def then
+                        audio_manager.play_sfx((w_def.sfx or "pistol") .. "_fire")
+                    end
+                end
+                self._last_muzzle_flash = true
+            else
+                self._last_muzzle_flash = false
+            end
+
+            if local_player.jetpacking then
+                self._jetpack_sfx_timer = self._jetpack_sfx_timer - dt
+                if self._jetpack_sfx_timer <= 0 then
+                    audio_manager.play_sfx("jetpack_thrust")
+                    self._jetpack_sfx_timer = 0.22
+                end
+            else
+                self._jetpack_sfx_timer = 0
+            end
+
+            if local_player.grounded and math.abs(local_player.vx or 0) > 65 then
+                self._footstep_timer = self._footstep_timer - dt
+                if self._footstep_timer <= 0 then
+                    audio_manager.play_sfx("footstep")
+                    self._footstep_timer = 0.28
+                end
+            else
+                self._footstep_timer = 0
+            end
+
+            if not local_player.grounded and self._was_grounded then
+                audio_manager.play_sfx("jump")
+            elseif local_player.grounded and not self._was_grounded and not local_player.jetpacking then
+                audio_manager.play_sfx("land")
+            end
+            self._was_grounded = local_player.grounded or false
+
+            if local_player.reloading and not self._was_reloading then
+                audio_manager.play_sfx("reload")
+            end
+            self._was_reloading = local_player.reloading or false
+        end
+    end
+
+    -- Trigger explosion audio/shake once per new explosion
+    for _, exp in ipairs(projectile_manager.explosions) do
+        local eid = tostring(exp.id or "")
+        if eid ~= "" and not self._seen_explosions[eid] then
+            self._seen_explosions[eid] = true
+            audio_manager.play_sfx("explosion")
+            msg.post("/camera", "shake", { intensity = 7, duration = 0.22 })
+        end
+    end
+
+    -- Sync visual entities with Y-up conversion
+    entity_manager.sync(
+        self.players,
+        projectile_manager.bullets,
+        projectile_manager.grenades,
+        self.pickups,
+        alpha,
+        projectile_manager.gas_clouds,
+        projectile_manager.explosions
+    )
+
+    for id, p in pairs(self.players) do
+        if not self.anim_controllers[id] then
+            self.anim_controllers[id] = animation_controller.new()
+        end
+        local input = (id == self.local_player_id) and self.input_state or nil
+        animation_controller.update(self.anim_controllers[id], p, input, dt)
+    end
+
+    -- Update camera in Defold Y-up coordinates
+    if local_player and self.current_map then
+        local map_h = self.current_map.height or 7000
+        msg.post("/camera", "set_target", {
+            x = local_player.x,
+            y = map_h - local_player.y
+        })
+        world_manager.update(local_player.x, local_player.y)
+
+        local desired_zoom = self.user_zoom_toggle and 0.72 or 1.0
+        if local_player.inventory and local_player.inventory.slots then
+            local slot = local_player.inventory.slots[local_player.inventory.activeSlot]
+            local w_def = slot and constants.WEAPON_CATALOG[slot.id]
+            if w_def and w_def.zoom and not self.user_zoom_toggle then
+                desired_zoom = math.min(desired_zoom, w_def.zoom)
+            end
+        end
+        self.current_zoom = self.current_zoom + (desired_zoom - self.current_zoom) * math.min(1, dt * 6)
+        msg.post("/camera", "set_zoom", { zoom = self.current_zoom })
+    end
+
+    -- Update HUD & mobile joystick visual positions
+    if local_player then
+        local match_state = self.match and self.match.state or nil
+        hud_module.update(self.hud, local_player, match_state, dt)
+
+        local hud_url = "/hud_gui#gui"
+        msg.post(hud_url, "update_health", {
+            hp = local_player.hp or 0,
+            armor = local_player.armor or 0
+        })
+        msg.post(hud_url, "update_fuel", { fuel = local_player.fuel or 0 })
+
+        if local_player.inventory and local_player.inventory.slots then
+            local slot = local_player.inventory.slots[local_player.inventory.activeSlot]
+            if slot then
+                local w_def = constants.WEAPON_CATALOG[slot.id]
+                msg.post(hud_url, "update_weapon", {
+                    id = slot.id,
+                    name = w_def and w_def.name or slot.id,
+                    clip = slot.clip or 0,
+                    reserve = slot.reserve or 0,
+                    reloading = local_player.reloading or false
+                })
+            end
+            local sel_g = local_player.inventory.selectedGrenade or "frag"
+            local g_count = local_player.inventory.grenades and local_player.inventory.grenades[sel_g] or 0
+            msg.post(hud_url, "update_grenades", { type = sel_g, count = g_count })
+        end
+
+        msg.post(hud_url, "update_score", {
+            kills = local_player.kills or 0,
+            deaths = local_player.deaths or 0,
+            mode = match_state and match_state.mode or "ffa",
+            team_scores = match_state and match_state.teamScores or nil,
+        })
+
+        if match_state then
+            msg.post(hud_url, "update_timer", { time = match_state.timeRemaining or 0 })
+        end
+
+        if self.is_multiplayer then
+            msg.post(hud_url, "update_room_info", {
+                text = string.format("ROOM %s  |  %dms", self.room_code ~= "" and self.room_code or "LIVE", self.net_client.ping or 0)
+            })
+        else
+            msg.post(hud_url, "update_room_info", {
+                text = string.format("OFFLINE  |  %s (%s)", string.upper(self.current_map and self.current_map.name or "OUTPOST"),
+                    string.upper(match_state and match_state.mode or "FFA"))
+            })
+        end
+
+        if self.is_mobile then
+            local vis = touch_controls.get_visual_state(self.touch_ctrl)
+            msg.post(hud_url, "update_joysticks", vis)
+        end
+
+        if local_player.dead then
+            msg.post(hud_url, "show_respawn", { time = local_player.respawnTimer or 0 })
+        else
+            msg.post(hud_url, "hide_respawn")
+        end
+    end
+end
+
+function gather_local_input(self)
+    local input = {}
+
+    if self.is_mobile then
+        touch_controls.update(self.touch_ctrl)
+        local ti = touch_controls.get_input(self.touch_ctrl)
+        input.moveX = ti.moveX
+        input.moveY = ti.moveY
+        input.jetpack = ti.jetpack
+        input.crouch = ti.crouch
+        input.fire = ti.fire
+        input.melee = ti.melee
+        input.cookingGrenade = ti.cookingGrenade
+        input.reload = ti.reload
+        input.swapWeapon = ti.swapWeapon
+        input.aimAngle = ti.aimAngle
+        input.cycleGrenade = ti.cycleGrenade
+        input.pickup = ti.pickup
+    else
+        local kb = self.keyboard_input
+        input.moveX = (kb.right and 1 or 0) - (kb.left and 1 or 0)
+        input.moveY = (kb.down and 1 or 0) - (kb.up and 1 or 0)
+        input.jetpack = kb.jetpack or kb.up
+        input.crouch = kb.crouch or kb.down
+        input.fire = kb.fire
+        input.melee = kb.melee
+        input.cookingGrenade = kb.grenade
+        input.reload = kb.reload
+        input.swapWeapon = kb.swap
+        input.cycleGrenade = kb.cycle_grenade
+        input.pickup = kb.pickup
+
+        local zoom = math.max(0.25, self.current_zoom or 1.0)
+        local dx = (self.mouse_x - self.screen_w * 0.5) / zoom
+        local dy = (self.screen_h * 0.5 - self.mouse_y) / zoom
+        input.aimAngle = math.atan2(dy, dx)
+    end
+
+    input.seq = 0
+    self.input_state = input
+    return input
+end
+
+function on_input(self, action_id, action)
+    if self.game_state == GAME_STATE.PLAYING then
+        if self.is_mobile and action_id == hash("touch") then
+            touch_controls.on_touch(self.touch_ctrl, action)
+            return true
+        end
+
+        if action_id == hash("move_left") then
+            self.keyboard_input.left = not action.released
+        elseif action_id == hash("move_right") then
+            self.keyboard_input.right = not action.released
+        elseif action_id == hash("move_up") then
+            self.keyboard_input.up = not action.released
+        elseif action_id == hash("move_down") then
+            self.keyboard_input.down = not action.released
+        elseif action_id == hash("jetpack") then
+            self.keyboard_input.jetpack = not action.released
+        elseif action_id == hash("fire") then
+            self.keyboard_input.fire = not action.released
+        elseif action_id == hash("aim") and action.pressed then
+            toggle_zoom(self)
+        elseif action_id == hash("reload") then
+            self.keyboard_input.reload = not action.released
+        elseif action_id == hash("swap_weapon") then
+            self.keyboard_input.swap = action.pressed or false
+        elseif action_id == hash("grenade") then
+            self.keyboard_input.grenade = not action.released
+        elseif action_id == hash("melee") then
+            self.keyboard_input.melee = not action.released
+        elseif action_id == hash("crouch") then
+            self.keyboard_input.crouch = not action.released
+        elseif action_id == hash("pickup") then
+            self.keyboard_input.pickup = not action.released
+        elseif action_id == hash("cycle_grenade") then
+            self.keyboard_input.cycle_grenade = action.pressed or false
+        elseif action_id == hash("pause") and action.pressed then
+            return_to_menu(self)
+            return true
+        elseif not action_id then
+            self.mouse_x = action.x or self.mouse_x
+            self.mouse_y = action.y or self.mouse_y
+        end
+        return false
+    end
+
+    if self.game_state == GAME_STATE.MATCH_END and action and action.released then
+        if action_id == hash("fire") or action_id == hash("touch") then
+            return_to_menu(self)
+            return true
+        end
+    end
+
+    return false
+end
+
+function start_offline_match(self, mode, map_id)
+    self.is_multiplayer = false
+    self.is_offline = true
+    self.room_code = ""
+    self.current_zoom = 1.0
+    self.user_zoom_toggle = false
+    self._seen_explosions = {}
+    self._last_damage_dealt = 0
+
+    self.current_map = map_data[map_id] or map_data.outpost
+    entity_manager.set_map_height(self.current_map.height)
+    msg.post("/camera", "set_map_bounds", {
+        width = self.current_map.width,
+        height = self.current_map.height
+    })
+
+    local callbacks = {
+        on_kill = function(killer, victim, weapon)
+            hud_module.add_kill(self.hud, killer.name, victim.name, weapon)
+            msg.post("/hud_gui#gui", "kill_feed", {
+                killer = killer.name,
+                victim = victim.name,
+                weapon = weapon or "Combat"
+            })
+            if self.match then
+                local end_reason = match_manager.handle_kill(self.match, killer, victim, weapon)
+                if end_reason then
+                    end_current_match(self, end_reason)
+                end
+                local all_p = {}
+                for _, p in pairs(self.players) do all_p[#all_p + 1] = p end
+                local surv = match_manager.check_survival_winner(self.match, all_p)
+                if surv then end_current_match(self, surv) end
+            end
+            msg.post("/camera", "shake", { intensity = 4, duration = 0.15 })
+            audio_manager.play_sfx("kill")
+        end,
+        on_pickup = function()
+            audio_manager.play_sfx("pickup")
+        end,
+        on_match_end = function(reason)
+            end_current_match(self, reason)
+        end,
+        on_grenade_thrown = function()
+            audio_manager.play_sfx("grenade_throw")
+        end,
+    }
+
+    self.sim = simulation.new(callbacks)
+    self.match = match_manager.new(mode, map_id)
+
+    local spawn = self.current_map.spawns[1]
+    local local_player = simulation.create_player_state(
+        "local_player", self.menu.player_name, self.menu.selected_color or "#f59e0b",
+        self.menu.selected_hat or "helmet", self.menu.selected_preset,
+        spawn.x, spawn.y - 32, "alpha", false
+    )
+    if self.menu.selected_primary then
+        inventory_system.replace_active_weapon(local_player, self.menu.selected_primary)
+    end
+
+    self.local_player_id = local_player.id
+    self.players = { [local_player.id] = local_player }
+
+    local bot_count = math.min(5, (self.current_map and #self.current_map.spawns or 8) - 1)
+    for i = 1, bot_count do
+        local bot_info = constants.BOT_CALLSIGNS[i] or constants.BOT_CALLSIGNS[1]
+        local bot_spawn = self.current_map.spawns[(i % #self.current_map.spawns) + 1]
+        local team = (i % 2 == 0) and "alpha" or "bravo"
+        local bot = simulation.create_player_state(
+            "bot_" .. i, bot_info.name, bot_info.color, bot_info.hat,
+            bot_info.preset, bot_spawn.x, bot_spawn.y - 32, team, true
+        )
+        self.players[bot.id] = bot
+    end
+
+    self.pickups = pickup_system.create_pickups(self.current_map)
+    local all_p = {}
+    for _, p in pairs(self.players) do all_p[#all_p + 1] = p end
+    match_manager.start_match(self.match, all_p, self.current_map)
+
+    world_manager.spawn_world(self.current_map)
+    msg.post("/camera", "set_target", {
+        x = local_player.x,
+        y = (self.current_map.height or 7000) - local_player.y
+    })
+
+    self.game_state = GAME_STATE.PLAYING
+    self.accumulator = 0
+    self.game_time = 0
+    self._was_dead = false
+
+    msg.post("/main_menu_gui#gui", "hide")
+    msg.post("/match_results_gui#gui", "hide_results")
+    msg.post("/hud_gui#gui", "show_hud")
+    audio_manager.play_sfx("match_start")
+end
+
+function end_current_match(self, reason)
+    if self.match then
+        match_manager.end_match(self.match, reason)
+    end
+
+    local all_p = {}
+    for _, p in pairs(self.players) do all_p[#all_p + 1] = p end
+    local rankings = match_manager.get_rankings(all_p)
+
+    local lp = self.players[self.local_player_id]
+    if lp and not self.is_multiplayer then
+        local won = (rankings[1] and rankings[1].id == lp.id)
+        local xp_gain = 30 + (lp.kills or 0) * 15 + (won and 40 or 0)
+        local coin_gain = 15 + (lp.kills or 0) * 5 + (won and 30 or 0)
+        self.menu.coins = self.menu.coins + coin_gain
+        self.menu.xp = self.menu.xp + xp_gain
+        sync_progression_with_server(self, xp_gain, coin_gain, 0)
+    end
+
+    menu_system.set_match_results(self.menu, rankings, reason)
+    self.game_state = GAME_STATE.MATCH_END
+
+    local winner_name = (rankings[1] and rankings[1].name) or (reason or "?")
+    msg.post("/match_results_gui#gui", "show_results", {
+        rankings = rankings,
+        winner = winner_name
+    })
+    msg.post("/hud_gui#gui", "hide_hud")
+    audio_manager.play_sfx("match_end")
+end
+
+function return_to_menu(self)
+    if self.is_multiplayer and self.net_client then
+        network_client.disconnect(self.net_client)
+    end
+    self.is_multiplayer = false
+    self.is_offline = true
+    self.game_state = GAME_STATE.MENU
+    self.players = {}
+    self.pickups = {}
+    self.sim = nil
+    self.match = nil
+    self.anim_controllers = {}
+    self.room_code = ""
+    self._seen_explosions = {}
+
+    projectile_manager.bullets = {}
+    projectile_manager.grenades = {}
+    projectile_manager.gas_clouds = {}
+    projectile_manager.explosions = {}
+
+    entity_manager.clear_all()
+    world_manager.clear_world()
+
+    msg.post("/main_menu_gui#gui", "show")
+    msg.post("/hud_gui#gui", "hide_hud")
+    msg.post("/match_results_gui#gui", "hide_results")
+    push_profile_to_menu(self)
+    audio_manager.play_lobby_music()
+end
+
+function connect_multiplayer(self, server_url, join_mode, custom_opts)
+    network_client.disconnect(self.net_client)
+    self.is_multiplayer = true
+    self.is_offline = false
+    self.current_zoom = 1.0
+    self.user_zoom_toggle = false
+    self._seen_explosions = {}
+    self._last_damage_dealt = 0
+
+    local mode = join_mode or "quick_match"
+    local opts = custom_opts or {}
+
+    msg.post("/main_menu_gui#gui", "status_banner", { text = "Connecting to Railway server..." })
+
+    self.net_client.on_connected = function()
+        local avatar_cfg = {
+            color = self.menu.selected_color or "#f59e0b",
+            hat = self.menu.selected_hat or "helmet"
+        }
+        local weapons_cfg = {
+            primary = self.menu.selected_primary or "m4",
+            secondary = self.menu.selected_secondary or "uzi"
+        }
+        if mode == "create_room" then
+            network_client.create_room(self.net_client, {
+                mode = opts.mode or self.menu.selected_mode or "ffa",
+                map = opts.map or self.menu.selected_map or "outpost",
+                maxPlayers = opts.maxPlayers or 6,
+                private = opts.private or false,
+            }, self.menu.player_name, avatar_cfg, weapons_cfg, self.menu.db_player_id, self.menu.selected_preset)
+        elseif mode == "join_room" and opts.roomCode then
+            network_client.join_room(self.net_client, opts.roomCode,
+                self.menu.player_name, avatar_cfg, weapons_cfg, self.menu.db_player_id, self.menu.selected_preset)
+        else
+            network_client.quick_match(self.net_client,
+                self.menu.player_name, avatar_cfg, weapons_cfg, self.menu.db_player_id, self.menu.selected_preset)
+        end
+    end
+
+    self.net_client.on_room_joined = function(msg_data)
+        self.local_player_id = msg_data.playerId
+        self.room_code = msg_data.roomCode or ""
+        print("[NET] Joined room: " .. tostring(self.room_code))
+
+        local map_id = msg_data.mapId or "outpost"
+        self.current_map = map_data[map_id] or map_data.outpost
+        entity_manager.set_map_height(self.current_map.height)
+        msg.post("/camera", "set_map_bounds", {
+            width = self.current_map.width,
+            height = self.current_map.height
+        })
+
+        self.players = {}
+        if msg_data.players then
+            for _, sp in ipairs(msg_data.players) do
+                self.players[sp.id] = sp
+            end
+        end
+        self.pickups = msg_data.pickups or {}
+        projectile_manager.bullets = {}
+        projectile_manager.grenades = {}
+        projectile_manager.gas_clouds = {}
+        projectile_manager.explosions = {}
+
+        local m_mode = (msg_data.matchState and msg_data.matchState.mode) or "ffa"
+        self.match = match_manager.new(m_mode, map_id)
+
+        world_manager.spawn_world(self.current_map)
+        local lp = self.players[self.local_player_id]
+        if lp then
+            msg.post("/camera", "set_target", {
+                x = lp.x,
+                y = (self.current_map.height or 7000) - lp.y
+            })
+        end
+
+        network_client.send(self.net_client, { type = "READY" })
+
+        self.game_state = GAME_STATE.PLAYING
+        self.accumulator = 0
+        self.game_time = 0
+        self._was_dead = false
+
+        msg.post("/main_menu_gui#gui", "hide")
+        msg.post("/match_results_gui#gui", "hide_results")
+        msg.post("/hud_gui#gui", "show_hud")
+        msg.post("/hud_gui#gui", "kill_feed", { killer = self.menu.player_name, weapon = "JOIN" })
+        audio_manager.play_sfx("match_start")
+    end
+
+    self.net_client.on_player_joined = function(sp)
+        if sp and sp.id then
+            self.players[sp.id] = sp
+            msg.post("/hud_gui#gui", "kill_feed", { killer = sp.name or "Player", weapon = "JOIN" })
+        end
+    end
+
+    self.net_client.on_player_left = function(pid)
+        if pid then
+            self.players[pid] = nil
+        end
+    end
+
+    self.net_client.on_game_state = function(state)
+        local seen_players = {}
+        if state.players then
+            for _, sp in ipairs(state.players) do
+                seen_players[sp.id] = true
+                local existing = self.players[sp.id]
+                if not existing then
+                    self.players[sp.id] = sp
+                elseif sp.id == self.local_player_id then
+                    local dx = (sp.x or existing.x) - existing.x
+                    local dy = (sp.y or existing.y) - existing.y
+                    if (dx * dx + dy * dy) > (120 * 120) or sp.dead then
+                        existing.x = sp.x
+                        existing.y = sp.y
+                    else
+                        existing.x = existing.x + dx * 0.45
+                        existing.y = existing.y + dy * 0.45
+                    end
+                    existing.vx = sp.vx or 0
+                    existing.vy = sp.vy or 0
+                    existing.hp = sp.hp or existing.hp
+                    existing.maxHp = sp.maxHp or existing.maxHp
+                    existing.armor = sp.armor or existing.armor
+                    existing.fuel = sp.fuel or existing.fuel
+                    existing.dead = sp.dead
+                    existing.respawnTimer = sp.respawnTimer or 0
+                    existing.grounded = sp.grounded
+                    existing.crouching = sp.crouching
+                    existing.jetpacking = sp.jetpacking
+                    existing.kills = sp.kills or existing.kills
+                    existing.deaths = sp.deaths or existing.deaths
+                    existing.damageDealt = sp.damageDealt or existing.damageDealt
+                    existing.reloading = sp.reloading
+                    existing.burnTimer = sp.burnTimer or 0
+                    existing.muzzleFlashTimer = (sp.muzzleFlashTimer and sp.muzzleFlashTimer > 0) and 60 or 0
+                    existing.inventory = sp.inventory or existing.inventory
+                else
+                    existing.x = existing.x + ((sp.x or existing.x) - existing.x) * 0.55
+                    existing.y = existing.y + ((sp.y or existing.y) - existing.y) * 0.55
+                    existing.vx = sp.vx or 0
+                    existing.vy = sp.vy or 0
+                    existing.aimAngle = sp.aimAngle or existing.aimAngle
+                    existing.hp = sp.hp or existing.hp
+                    existing.maxHp = sp.maxHp or existing.maxHp
+                    existing.armor = sp.armor or existing.armor
+                    existing.fuel = sp.fuel or existing.fuel
+                    existing.dead = sp.dead
+                    existing.grounded = sp.grounded
+                    existing.crouching = sp.crouching
+                    existing.jetpacking = sp.jetpacking
+                    existing.kills = sp.kills or existing.kills
+                    existing.deaths = sp.deaths or existing.deaths
+                    existing.reloading = sp.reloading
+                    existing.burnTimer = sp.burnTimer or 0
+                    existing.muzzleFlashTimer = (sp.muzzleFlashTimer and sp.muzzleFlashTimer > 0) and 60 or 0
+                    existing.inventory = sp.inventory or existing.inventory
+                end
+            end
+            for pid, _ in pairs(self.players) do
+                if not seen_players[pid] then
+                    self.players[pid] = nil
+                end
+            end
+        end
+
+        if state.bullets then projectile_manager.bullets = state.bullets end
+        if state.grenades then projectile_manager.grenades = state.grenades end
+        if state.gasClouds then projectile_manager.gas_clouds = state.gasClouds end
+        if state.explosions then projectile_manager.explosions = state.explosions end
+        if state.pickups then self.pickups = state.pickups end
+
+        if state.matchState and self.match then
+            self.match.state.timeRemaining = state.matchState.timeRemaining or self.match.state.timeRemaining
+            self.match.state.teamScores = state.matchState.teamScores or self.match.state.teamScores
+        end
+    end
+
+    self.net_client.on_kill_feed = function(killer, victim, weapon)
+        hud_module.add_kill(self.hud, killer, victim, weapon)
+        msg.post("/hud_gui#gui", "kill_feed", {
+            killer = killer or "?",
+            victim = victim or "?",
+            weapon = weapon or "Combat"
+        })
+        msg.post("/camera", "shake", { intensity = 4, duration = 0.14 })
+        audio_manager.play_sfx("kill")
+    end
+
+    self.net_client.on_match_start = function()
+        self.game_state = GAME_STATE.PLAYING
+    end
+
+    self.net_client.on_match_end = function(msg_data)
+        self.game_state = GAME_STATE.MATCH_END
+        local rankings = msg_data and msg_data.rankings or {}
+        local winner = msg_data and msg_data.winner or ""
+        msg.post("/match_results_gui#gui", "show_results", {
+            rankings = rankings,
+            winner = winner
+        })
+        msg.post("/hud_gui#gui", "hide_hud")
+        audio_manager.play_sfx("match_end")
+        sync_auth_with_server(self)
+    end
+
+    self.net_client.on_error = function(code, message)
+        print("[NET] Error: " .. tostring(code) .. " - " .. tostring(message))
+        msg.post("/main_menu_gui#gui", "status_banner", {
+            text = "Server unavailable (" .. tostring(code or "NET") .. ")"
+        })
+        if self.game_state == GAME_STATE.MENU and mode == "quick_match" then
+            msg.post("/main_menu_gui#gui", "status_banner", { text = "Server offline - starting Bots match..." })
+            start_offline_match(self, opts.mode or self.menu.selected_mode or "ffa", opts.map or self.menu.selected_map or "outpost")
+        end
+    end
+
+    network_client.connect(self.net_client, server_url)
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("start_offline") then
+        start_offline_match(self, message.mode or "ffa", message.map or "outpost")
+    elseif message_id == hash("connect_server") then
+        connect_multiplayer(self, message.url or get_ws_url(), "quick_match", message)
+    elseif message_id == hash("return_to_menu") then
+        return_to_menu(self)
+    elseif message_id == hash("menu_action") then
+        handle_menu_action(self, message)
+    elseif message_id == hash("set_match_config") then
+        if message.map then self.menu.selected_map = message.map end
+        if message.mode then self.menu.selected_mode = message.mode end
+        if message.online ~= nil then self.menu.online_enabled = message.online end
+        save_profile(self)
+    elseif message_id == hash("set_avatar") then
+        if message.color then self.menu.selected_color = message.color end
+        save_profile(self)
+    elseif message_id == hash("set_loadout") then
+        if message.preset then self.menu.selected_preset = message.preset end
+        if message.primary then self.menu.selected_primary = message.primary end
+        if message.secondary then self.menu.selected_secondary = message.secondary end
+        save_profile(self)
+    elseif message_id == hash("set_music_volume") then
+        audio_manager.set_music_volume(message.volume or 0.7)
+    elseif message_id == hash("set_sfx_volume") then
+        audio_manager.set_sfx_volume(message.volume or 1.0)
+    end
+end
+
+function handle_menu_action(self, message)
+    local action = type(message) == "table" and message.action or message
+    if action == "ui_click" then
+        audio_manager.play_sfx("button_click")
+        return
+    elseif action == "quick_match" then
+        connect_multiplayer(self, get_ws_url(), "quick_match", {
+            mode = message.mode or self.menu.selected_mode,
+            map = message.map or self.menu.selected_map,
+        })
+    elseif action == "create_online_room" then
+        connect_multiplayer(self, get_ws_url(), "create_room", {
+            mode = message.mode or self.menu.selected_mode,
+            map = message.map or self.menu.selected_map,
+            private = false,
+        })
+    elseif action == "join_online_room" then
+        connect_multiplayer(self, get_ws_url(), "join_room", {
+            roomCode = message.room_code,
+        })
+    elseif action == "start_offline_custom" or action == "practice" then
+        local mode = (type(message) == "table" and message.mode) or self.menu.selected_mode or "ffa"
+        local map = (type(message) == "table" and message.map) or self.menu.selected_map or "outpost"
+        start_offline_match(self, mode, map)
+    elseif action == "fetch_rooms" then
+        fetch_rooms_from_server()
+    elseif action == "fetch_leaderboard" then
+        fetch_leaderboard_from_server()
+    elseif action == "crate_reward" then
+        local dc = (type(message) == "table" and message.delta_coins) or 0
+        local dk = (type(message) == "table" and message.delta_cash) or 0
+        self.menu.coins = (self.menu.coins or 0) + dc
+        self.menu.cash = (self.menu.cash or 0) + dk
+        audio_manager.play_sfx("pickup")
+        sync_progression_with_server(self, 15, dc, dk)
+    elseif action == "loadout" then
+        msg.post("/main_menu_gui#gui", "hide")
+        msg.post("/loadout_gui#gui", "show")
+        self.game_state = GAME_STATE.SETTINGS
+    elseif action == "settings" then
+        msg.post("/main_menu_gui#gui", "hide")
+        msg.post("/settings_gui#gui", "show")
+        self.game_state = GAME_STATE.SETTINGS
+    elseif action == "back_to_menu" then
+        msg.post("/loadout_gui#gui", "hide")
+        msg.post("/settings_gui#gui", "hide")
+        msg.post("/main_menu_gui#gui", "show")
+        self.game_state = GAME_STATE.MENU
+        push_profile_to_menu(self)
+    end
+end

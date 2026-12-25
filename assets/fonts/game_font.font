@@ -1,0 +1,17 @@
+font: "/builtins/fonts/vera_mo_bd.ttf"
+material: "/builtins/fonts/font-df.material"
+size: 24
+antialias: 1
+alpha: 1.0
+outline_alpha: 0.5
+outline_width: 2
+shadow_alpha: 0.3
+shadow_blur: 2
+shadow_x: 1
+shadow_y: -1
+extra_characters: ""
+output_format: TYPE_DISTANCE_FIELD
+all_chars: true
+cache_width: 512
+cache_height: 512
+render_mode: MODE_MULTI_LAYER
