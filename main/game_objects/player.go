@@ -175,7 +175,7 @@ embedded_components {
   "}\n"
   "text: \"Player\"\n"
   "font: \"/assets/fonts/game_font.font\"\n"
-  "material: \"/builtins/fonts/label.material\"\n"
+  "material: \"/builtins/fonts/label-df.material\"\n"
   position {
     x: 0.0
     y: 56.0
