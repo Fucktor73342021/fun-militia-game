@@ -1316,7 +1316,7 @@ nodes {
 nodes {
   position {
     x: 640.0
-    y: 660.0
+    y: 620.0
     z: 0.2
     w: 1.0
   }

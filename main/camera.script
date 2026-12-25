@@ -83,11 +83,11 @@ function update(self, dt)
     view.m03 = -final_x * self.zoom + self.screen_w * 0.5
     view.m13 = -final_y * self.zoom + self.screen_h * 0.5
 
-    -- Projection: orthographic matching the window
+    -- Projection: orthographic matching the window (wide Z range so all layered entities render)
     local projection = vmath.matrix4_orthographic(
         0, self.screen_w,
         0, self.screen_h,
-        -1, 1
+        -10, 10
     )
 
     -- Send to render script
@@ -102,6 +102,10 @@ function on_message(self, message_id, message, sender)
     if message_id == hash("set_target") then
         self.target_x = message.x or self.target_x
         self.target_y = message.y or self.target_y
+        if message.snap then
+            self.current_x = self.target_x
+            self.current_y = self.target_y
+        end
     elseif message_id == hash("set_zoom") then
         self.target_zoom = math.max(self.min_zoom, math.min(self.max_zoom, message.zoom or 1.0))
     elseif message_id == hash("shake") then

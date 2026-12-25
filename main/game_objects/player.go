@@ -11,7 +11,7 @@ embedded_components {
   position {
     x: -17.0
     y: -8.0
-    z: 0.45
+    z: -0.05
   }
   scale {
     x: 1.0
@@ -32,7 +32,7 @@ embedded_components {
   position {
     x: 17.0
     y: -8.0
-    z: 0.45
+    z: -0.05
   }
   scale {
     x: 1.0
@@ -53,7 +53,7 @@ embedded_components {
   position {
     x: -4.0
     y: -18.0
-    z: 0.46
+    z: -0.04
   }
   scale {
     x: 0.62
@@ -74,7 +74,7 @@ embedded_components {
   position {
     x: 4.0
     y: -18.0
-    z: 0.48
+    z: -0.02
   }
   scale {
     x: 0.62
@@ -95,7 +95,7 @@ embedded_components {
   position {
     x: 0.0
     y: 0.0
-    z: 0.50
+    z: 0.0
   }
   scale {
     x: 0.78
@@ -116,7 +116,7 @@ embedded_components {
   position {
     x: 0.0
     y: 22.0
-    z: 0.51
+    z: 0.01
   }
   scale {
     x: 0.72
@@ -137,7 +137,7 @@ embedded_components {
   position {
     x: 0.0
     y: 44.0
-    z: 0.55
+    z: 0.05
   }
   scale {
     x: 5.5
@@ -158,7 +158,7 @@ embedded_components {
   position {
     x: 0.0
     y: 44.0
-    z: 0.56
+    z: 0.06
   }
   scale {
     x: 5.0
@@ -179,6 +179,6 @@ embedded_components {
   position {
     x: 0.0
     y: 56.0
-    z: 0.57
+    z: 0.07
   }
 }

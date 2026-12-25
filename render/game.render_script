@@ -41,7 +41,7 @@ function init(self)
     self.projection = vmath.matrix4_orthographic(
         0, self.config_width,
         0, self.config_height,
-        -1, 1
+        -10, 10
     )
 end
 
@@ -91,7 +91,7 @@ function update(self)
     render.set_projection(vmath.matrix4_orthographic(
         0, window_width,
         0, window_height,
-        -1, 1
+        -10, 10
     ))
 
     if STATE_STENCIL_TEST then render.enable_state(STATE_STENCIL_TEST) end

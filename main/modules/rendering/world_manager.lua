@@ -172,25 +172,32 @@ function M.spawn_world(map)
                     local x2, y2 = pts[i + 1].x, pts[i + 1].y
                     local seg_w = x2 - x1
                     if seg_w > 4 then
-                        local cx = (x1 + x2) * 0.5
                         local top_sim_y = math.min(y1, y2)
-                        local bot_sim_y = lm.isGround and 7400 or eval_polyline_y(lm.botPts, cx, ((y1 + y2) * 0.5) + (lm.depth or 80))
+                        local cx_full = (x1 + x2) * 0.5
+                        local bot_sim_y = lm.isGround and 7400 or eval_polyline_y(lm.botPts, cx_full, ((y1 + y2) * 0.5) + (lm.depth or 80))
                         local seg_h = math.max(24, bot_sim_y - top_sim_y)
                         local mid_sim_y = top_sim_y + seg_h * 0.5
                         local render_y = sim_y_to_render_y(mid_sim_y)
 
-                        local ok_t, t_id = pcall(factory.create, FACTORIES.terrain, vmath.vector3(cx, render_y, 0.15))
-                        if ok_t and t_id then
-                            local spr = msg.url(nil, t_id, "ground")
-                            if not lm.isGround and is_tower then
-                                pcall(sprite.play_flipbook, spr, "rock_tile")
-                                go.set_scale(vmath.vector3(seg_w / 128, seg_h / 128, 1), t_id)
-                            else
-                                pcall(sprite.play_flipbook, spr, "ground_tile")
-                                go.set_scale(vmath.vector3(seg_w / 256, seg_h / 256, 1), t_id)
+                        -- Subdivide long horizontal spans into <= 512px tiles so rock texture stays crisp
+                        local max_tile_w = 512
+                        local tile_count = math.max(1, math.ceil(seg_w / max_tile_w))
+                        local tile_w = seg_w / tile_count
+                        for ti = 1, tile_count do
+                            local tx_mid = x1 + (ti - 0.5) * tile_w
+                            local ok_t, t_id = pcall(factory.create, FACTORIES.terrain, vmath.vector3(tx_mid, render_y, 0.15))
+                            if ok_t and t_id then
+                                local spr = msg.url(nil, t_id, "ground")
+                                if not lm.isGround and is_tower then
+                                    pcall(sprite.play_flipbook, spr, "rock_tile")
+                                    go.set_scale(vmath.vector3(tile_w / 128, seg_h / 128, 1), t_id)
+                                else
+                                    pcall(sprite.play_flipbook, spr, "ground_tile")
+                                    go.set_scale(vmath.vector3(tile_w / 256, seg_h / 256, 1), t_id)
+                                end
+                                pcall(go.set, spr, "tint", terrain_tint)
+                                table.insert(spawned.terrain, t_id)
                             end
-                            pcall(go.set, spr, "tint", terrain_tint)
-                            table.insert(spawned.terrain, t_id)
                         end
 
                         -- Unstretched rotated grass/moss trim along the top slope
@@ -201,7 +208,7 @@ function M.spawn_world(map)
                         local grass_render_y = sim_y_to_render_y(grass_sim_y) - 6
                         local rot_z = -math.atan2(dy_sim, dx)
 
-                        local ok_g, g_id = pcall(factory.create, FACTORIES.deco, vmath.vector3(cx, grass_render_y, 0.20))
+                        local ok_g, g_id = pcall(factory.create, FACTORIES.deco, vmath.vector3(cx_full, grass_render_y, 0.20))
                         if ok_g and g_id then
                             local gs = msg.url(nil, g_id, "sprite")
                             pcall(sprite.play_flipbook, gs, "grass_patch")

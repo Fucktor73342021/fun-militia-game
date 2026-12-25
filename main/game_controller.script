@@ -523,12 +523,12 @@ function update_playing(self, dt)
         animation_controller.update(self.anim_controllers[id], p, input, dt)
     end
 
-    -- Update camera in Defold Y-up coordinates
+    -- Update camera in Defold Y-up coordinates (slight upward offset so sky/platforms dominate view)
     if local_player and self.current_map then
         local map_h = self.current_map.height or 7000
         msg.post("/camera", "set_target", {
             x = local_player.x,
-            y = map_h - local_player.y
+            y = (map_h - local_player.y) + 85
         })
         world_manager.update(local_player.x, local_player.y)
 
@@ -790,7 +790,8 @@ function start_offline_match(self, mode, map_id)
     world_manager.spawn_world(self.current_map)
     msg.post("/camera", "set_target", {
         x = local_player.x,
-        y = (self.current_map.height or 7000) - local_player.y
+        y = ((self.current_map.height or 7000) - local_player.y) + 85,
+        snap = true
     })
 
     self.game_state = GAME_STATE.PLAYING
@@ -937,7 +938,8 @@ function connect_multiplayer(self, server_url, join_mode, custom_opts)
         if lp then
             msg.post("/camera", "set_target", {
                 x = lp.x,
-                y = (self.current_map.height or 7000) - lp.y
+                y = ((self.current_map.height or 7000) - lp.y) + 85,
+                snap = true
             })
         end
 
@@ -1079,6 +1081,8 @@ function connect_multiplayer(self, server_url, join_mode, custom_opts)
             text = "Server unavailable (" .. tostring(code or "NET") .. ")"
         })
         if self.game_state == GAME_STATE.MENU and mode == "quick_match" then
+            network_client.disconnect(self.net_client)
+            self.is_multiplayer = false
             msg.post("/main_menu_gui#gui", "status_banner", { text = "Server offline - starting Bots match..." })
             start_offline_match(self, opts.mode or self.menu.selected_mode or "ffa", opts.map or self.menu.selected_map or "outpost")
         end

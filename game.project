@@ -47,6 +47,7 @@ texture_profiles = /assets/graphics.texture_profiles
 
 [shader]
 output_spirv = 0
+exclude_gles_sm100 = 0
 
 [input]
 repeat_delay = 0.5
